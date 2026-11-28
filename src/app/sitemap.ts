@@ -43,6 +43,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   add('/', locales, { changeFrequency: 'weekly', priority: 1 })
   add('/listings', locales, { changeFrequency: 'daily', priority: 0.8 })
 
+  const { docs: branches } = await payload.find({ collection: 'branches', where: { active: { equals: true } }, pagination: false, depth: 0, select: { slug: true, updatedAt: true } })
+  if (branches.length) {
+    add('/locations', locales, { changeFrequency: 'monthly', priority: 0.7 })
+    for (const b of branches) if (b.slug) add(`/locations/${b.slug}`, locales, { lastModified: b.updatedAt, priority: 0.8 })
+  }
+
   for (const [collection, prefix] of [
     ['pages', ''],
     ['listings', '/listings'],

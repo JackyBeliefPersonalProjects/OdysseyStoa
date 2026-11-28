@@ -63,6 +63,13 @@ export const en = {
   'time.d': '{n}d',
   'time.h': '{n}h',
   'time.m': '{n}m',
+  'branch.switch': 'Location',
+  'branch.all': 'All locations',
+  'branch.heading': 'Our locations',
+  'branch.other': 'Other locations',
+  'branch.view': 'Details & hours',
+  'branch.shopHere': 'Browse this location',
+  'branch.onlyHere': 'Only at',
   'notTranslated': 'This page is not yet available in your language.',
 } as const
 

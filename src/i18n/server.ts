@@ -2,9 +2,10 @@ import { headers } from 'next/headers'
 import { notFound, redirect } from 'next/navigation'
 import { cache } from 'react'
 import type { FormatContext } from '@/listing-fields/types'
+import { BRANCH_HEADER, getBranches, siteAtBranch } from '@/lib/branches'
 import { getSite, siteUrl } from '@/lib/payload'
 import { activePack } from '@/packs'
-import type { Site } from '@/payload-types'
+import type { Branch, Site } from '@/payload-types'
 import { DEFAULT_LOCALE, LOCALE_META, localeFromPrefix, localePath, resolveSiteLocales, type Locale, type SiteLocales } from './config'
 import { createTranslator, type Translate } from './messages'
 
@@ -21,6 +22,10 @@ export interface PageContext {
   fmt: FormatContext
   /** Current path without the locale prefix, e.g. "/listings?type=x" (set by src/proxy.ts). */
   path: string
+  /** The branch being viewed (null when the site has no branches). `site` already reflects it. */
+  branch: Branch | null
+  /** All active branches, main location first. */
+  branches: Branch[]
 }
 
 /** The URL segment used internally for the default (unprefixed) locale; see src/proxy.ts. */
@@ -38,7 +43,10 @@ export const getPageContext = cache(async (segment: string): Promise<PageContext
   const path = h.get('x-ostoa-path') || '/'
   if (segment !== DEFAULT_SEGMENT && locale === DEFAULT_LOCALE) redirect(path)
 
-  const site = await getSite(locale)
+  const [baseSite, branches] = await Promise.all([getSite(locale), getBranches(locale)])
+  const wanted = h.get(BRANCH_HEADER)
+  const branch = branches.find((b) => b.slug === wanted) ?? branches[0] ?? null
+  const site = siteAtBranch(baseSite, branch)
   const siteLocales = resolveSiteLocales(site)
   if (!siteLocales.locales.includes(locale)) notFound()
 
@@ -50,6 +58,8 @@ export const getPageContext = cache(async (segment: string): Promise<PageContext
     siteLocales,
     t,
     path,
+    branch,
+    branches,
     href: (p) => localePath(locale, p, siteLocales.defaultLocale),
     absolute: (p, l = locale) => `${base}${localePath(l, p, siteLocales.defaultLocale)}`,
     fmt: { intl: LOCALE_META[locale].intl, t },

@@ -34,7 +34,7 @@ export default async function HomePage({ params }: Props) {
   }
   // No "home" page yet: the theme's default homepage, so a fresh install isn't blank.
   const { HomeFallback } = resolveTheme(ctx.site.theme).components
-  const { docs } = await fetchListings({}, { locale: ctx.locale, limit: 6 })
+  const { docs } = await fetchListings({}, { locale: ctx.locale, limit: 6, branch: ctx.branch })
   return (
     <>
       {ld}

@@ -2,15 +2,20 @@ import { draftMode } from 'next/headers'
 import type { CollectionSlug, Where } from 'payload'
 import { cache } from 'react'
 import { DEFAULT_LOCALE, type Locale } from '@/i18n/config'
-import type { Listing, Media } from '@/payload-types'
+import type { Branch, Listing, Media } from '@/payload-types'
+import { availableAt } from './branches'
 import { asMedia, getPayloadClient } from './payload'
 
-/** Published listings in a locale, featured first. */
-export async function fetchListings(where: Where, opts: { locale: Locale; limit?: number; page?: number }) {
+/** Listings shown at a branch: not limited to branches, or limited to include this one. */
+export const branchWhere = (branch?: Branch | null): Where =>
+  branch ? { or: [{ branches: { exists: false } }, { branches: { in: [branch.id] } }] } : {}
+
+/** Published listings in a locale, featured first, limited to what the branch carries. */
+export async function fetchListings(where: Where, opts: { locale: Locale; limit?: number; page?: number; branch?: Branch | null }) {
   const payload = await getPayloadClient()
   return payload.find({
     collection: 'listings',
-    where: { and: [{ _status: { equals: 'published' } }, where] },
+    where: { and: [{ _status: { equals: 'published' } }, branchWhere(opts.branch), where] },
     limit: opts.limit ?? 12,
     page: opts.page ?? 1,
     depth: 1,
@@ -96,7 +101,7 @@ const listingItem = (l: Listing, extra: Partial<SpotlightItem> = {}): SpotlightI
 })
 
 /** Active, in-schedule spotlight entries, optionally topped up with featured listings. */
-export async function getSpotlightItems(opts: { locale: Locale; limit: number; fillWithFeatured?: boolean }): Promise<SpotlightItem[]> {
+export async function getSpotlightItems(opts: { locale: Locale; limit: number; fillWithFeatured?: boolean; branch?: Branch | null }): Promise<SpotlightItem[]> {
   const payload = await getPayloadClient()
   const now = new Date().toISOString()
   const { docs } = await payload.find({
@@ -109,7 +114,8 @@ export async function getSpotlightItems(opts: { locale: Locale; limit: number; f
       ],
     },
     sort: ['order', '-updatedAt'],
-    limit: opts.limit,
+    // Filtered by branch below, so fetch a few more than needed.
+    limit: opts.branch ? opts.limit * 4 : opts.limit,
     depth: 2,
     locale: opts.locale,
     overrideAccess: false,
@@ -118,6 +124,7 @@ export async function getSpotlightItems(opts: { locale: Locale; limit: number; f
   const items: SpotlightItem[] = docs.flatMap((s) => {
     const listing = s.listing && typeof s.listing === 'object' ? s.listing : null
     if (listing && listing._status !== 'published') return []
+    if (!availableAt(s.branches, opts.branch ?? null) || (listing && !availableAt(listing.branches, opts.branch ?? null))) return []
     const overrides: Partial<SpotlightItem> = {
       key: `spotlight-${s.id}`,
       badge: s.badge,
@@ -133,9 +140,10 @@ export async function getSpotlightItems(opts: { locale: Locale; limit: number; f
     return [{ heading: s.heading, ...overrides } as SpotlightItem]
   })
 
+  items.splice(opts.limit)
   if (opts.fillWithFeatured && items.length < opts.limit) {
     const taken = new Set(items.map((i) => i.listing?.id).filter(Boolean))
-    const { docs: featured } = await fetchListings({ featured: { equals: true } }, { locale: opts.locale, limit: opts.limit })
+    const { docs: featured } = await fetchListings({ featured: { equals: true } }, { locale: opts.locale, limit: opts.limit, branch: opts.branch })
     for (const l of featured) {
       if (items.length >= opts.limit) break
       if (!taken.has(l.id)) items.push(listingItem(l))

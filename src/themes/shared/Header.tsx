@@ -2,6 +2,7 @@ import Link from 'next/link'
 import type { PageContext } from '@/i18n/server'
 import { mediaUrl } from '@/lib/payload'
 import { resolveTheme } from '..'
+import { BranchSwitcher } from './BranchSwitcher'
 import { LanguageSwitcher } from './LanguageSwitcher'
 
 export function Header({ ctx }: { ctx: PageContext }) {
@@ -25,6 +26,7 @@ export function Header({ ctx }: { ctx: PageContext }) {
         </nav>
         <div className="header-tools">
           <ContactButtons ctx={ctx} placement="header" compact />
+          <BranchSwitcher ctx={ctx} />
           <LanguageSwitcher ctx={ctx} />
         </div>
       </div>

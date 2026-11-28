@@ -16,7 +16,8 @@
 - **Block-based pages** (hero, rich text, listing grid, call to action, contact form)
 - **Inquiries inbox** with email notifications (SMTP optional) and basic spam protection
 - **SEO**: per-page meta, Open Graph, `sitemap.xml`, `robots.txt`, JSON-LD
-- **Vertical packs**: one setting (`ODYSSEY_PACK`) picks the look, starter content, wording and schema.org types for a kind of business. Included: `general` and `coffee` (roastery theme, beans with roast level and tasting notes, drinks menu, limited collectibles with a countdown)
+- **Vertical packs**: one setting (`ODYSSEY_PACK`) picks the look, starter content, wording and schema.org types for a kind of business. Included: `general` and `coffee` (three themes, beans with roast level and tasting notes, drinks menu, limited collectibles with a countdown)
+- **Branches**: several locations per site, each with its own address, hours, contact buttons, products and theme. Visitors switch in the header; each branch has its own page at `/locations/<slug>`
 - **Multilingual front end**: English, 繁體中文, Español (also 简体中文, 한국어, Русский), with `/es/…` style URLs, a language switcher, hreflang and per-language sitemap. Untranslated pages are left out of search engines instead of showing mixed languages
 - **Spotlight (headline area)**: pick the items to push, with a badge, dates and a carousel, cards or banner layout
 - **Visit us**: address, opening hours with a live "open now" status, directions; a "sold out" switch on every listing

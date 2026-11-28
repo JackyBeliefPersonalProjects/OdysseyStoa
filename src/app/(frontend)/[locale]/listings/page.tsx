@@ -56,7 +56,7 @@ export default async function ListingsIndex({ params, searchParams }: Props) {
         ...customWhere,
       ],
     },
-    { locale, limit: 12, page },
+    { locale, limit: 12, page, branch: ctx.branch },
   )
 
   const heading = type?.pluralLabel || type?.title || t('listings.title')

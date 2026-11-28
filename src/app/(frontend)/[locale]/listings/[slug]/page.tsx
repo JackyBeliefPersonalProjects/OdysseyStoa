@@ -9,6 +9,7 @@ import { displayFields, listingTypeOf } from '@/lib/listing-display'
 import { mediaUrl } from '@/lib/payload'
 import { listingJsonLd } from '@/lib/structured-data'
 import { resolveTheme } from '@/themes'
+import type { Branch } from '@/payload-types'
 
 type Props = { params: Promise<{ locale: string; slug: string }> }
 
@@ -39,6 +40,7 @@ export default async function ListingPage({ params }: Props) {
   const facts = displayFields(listing, listingType, undefined, ctx.fmt)
   const email = listing.contactOverride?.email
   const phone = listing.contactOverride?.phone
+  const onlyAt = (listing.branches ?? []).filter((b): b is Branch => typeof b === 'object' && !!b)
 
   return (
     <>
@@ -55,6 +57,17 @@ export default async function ListingPage({ params }: Props) {
           ),
           contact: (
             <div className="detail-contact">
+              {onlyAt.length > 0 && ctx.branches.length > 1 && (
+                <p className="branch-only small">
+                  📍 {ctx.t('branch.onlyHere')}{' '}
+                  {onlyAt.map((b, i) => (
+                    <span key={b.id}>
+                      {i > 0 && ' · '}
+                      <a href={ctx.href(`/locations/${b.slug}`)}>{b.title}</a>
+                    </span>
+                  ))}
+                </p>
+              )}
               <p className="muted small">{ctx.t('detail.orDirect')}</p>
               {(email || phone) && (
                 <p className="small">

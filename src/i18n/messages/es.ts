@@ -53,5 +53,12 @@ export const es: Messages = {
   'time.d': '{n} d',
   'time.h': '{n} h',
   'time.m': '{n} min',
+  'branch.switch': 'Sucursal',
+  'branch.all': 'Todas las sucursales',
+  'branch.heading': 'Nuestras sucursales',
+  'branch.other': 'Otras sucursales',
+  'branch.view': 'Dirección y horario',
+  'branch.shopHere': 'Ver esta sucursal',
+  'branch.onlyHere': 'Solo en',
   'notTranslated': 'Esta página todavía no está disponible en tu idioma.',
 }

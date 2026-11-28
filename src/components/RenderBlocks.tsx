@@ -24,7 +24,7 @@ async function ListingGridSection({ ctx, block }: { ctx: PageContext; block: Blo
         ...(block.featuredOnly ? [{ featured: { equals: true } }] : []),
       ],
     },
-    { locale: ctx.locale, limit: block.limit ?? 6 },
+    { locale: ctx.locale, limit: block.limit ?? 6, branch: ctx.branch },
   )
   return (
     <section className="section container">
@@ -36,7 +36,7 @@ async function ListingGridSection({ ctx, block }: { ctx: PageContext; block: Blo
 
 async function SpotlightSection({ ctx, block }: { ctx: PageContext; block: BlockOf<'spotlight'> }) {
   const { Spotlight } = resolveTheme(ctx.site.theme).components
-  const items = await getSpotlightItems({ locale: ctx.locale, limit: block.limit ?? 6, fillWithFeatured: block.fillWithFeatured ?? true })
+  const items = await getSpotlightItems({ locale: ctx.locale, limit: block.limit ?? 6, fillWithFeatured: block.fillWithFeatured ?? true, branch: ctx.branch })
   return <Spotlight ctx={ctx} items={items} heading={block.heading} variant={block.variant ?? 'theme'} />
 }
 

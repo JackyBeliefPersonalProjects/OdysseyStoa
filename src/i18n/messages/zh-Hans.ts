@@ -55,5 +55,12 @@ export const zhHans: Messages = {
   'time.d': '{n} 天',
   'time.h': '{n} 小时',
   'time.m': '{n} 分',
+  'branch.switch': '分店',
+  'branch.all': '全部分店',
+  'branch.heading': '我们的分店',
+  'branch.other': '其他分店',
+  'branch.view': '地址与营业时间',
+  'branch.shopHere': '逛逛这家分店',
+  'branch.onlyHere': '仅限分店',
   'notTranslated': '此页面暂未提供您的语言版本。',
 }

@@ -1,5 +1,5 @@
 import type { ThemeDefinition } from '@/themes/types'
-import { roasteryTheme } from './coffee/frontend'
+import { cedarTheme, harbourTheme, roasteryTheme } from './coffee/frontend'
 
 /**
  * Front-end theme definitions shipped by vertical packs, keyed by theme id. Each pack exports
@@ -7,4 +7,6 @@ import { roasteryTheme } from './coffee/frontend'
  */
 export const packThemes: Record<string, ThemeDefinition> = {
   [roasteryTheme.id]: roasteryTheme,
+  [harbourTheme.id]: harbourTheme,
+  [cedarTheme.id]: cedarTheme,
 }
