@@ -1,6 +1,7 @@
 import * as migration_20261128_182446_initial from './20261128_182446_initial';
 import * as migration_20261128_185221_coffee_pack from './20261128_185221_coffee_pack';
 import * as migration_20261128_191455_branches from './20261128_191455_branches';
+import * as migration_20261128_233122_team from './20261128_233122_team';
 
 export const migrations = [
   {
@@ -16,6 +17,11 @@ export const migrations = [
   {
     up: migration_20261128_191455_branches.up,
     down: migration_20261128_191455_branches.down,
-    name: '20261128_191455_branches'
+    name: '20261128_191455_branches',
+  },
+  {
+    up: migration_20261128_233122_team.up,
+    down: migration_20261128_233122_team.down,
+    name: '20261128_233122_team'
   },
 ];

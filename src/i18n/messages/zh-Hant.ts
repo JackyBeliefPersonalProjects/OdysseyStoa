@@ -16,6 +16,7 @@ export const zhHant: Messages = {
   'common.no': '否',
   'home.tip': '提示：在後台建立網址別名為「home」的頁面即可設計首頁。',
   'spotlight.heading': '精選推薦',
+  'team.heading': '團隊風采',
   'detail.interested': '有興趣嗎？歡迎聯絡我們',
   'detail.orDirect': '或直接聯絡：',
   'inquiry.heading': '線上諮詢',

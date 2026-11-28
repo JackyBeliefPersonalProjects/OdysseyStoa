@@ -4,13 +4,14 @@ import { Header } from './theme/Header'
 import { Hero } from './theme/Hero'
 import { ListingCard } from './theme/ListingCard'
 import { Spotlight } from './theme/Spotlight'
+import { Team } from './theme/Team'
 import './theme/coffee.css'
 import './theme/roastery.css'
 import './theme/harbour.css'
 import './theme/cedar.css'
 
 /** All coffee themes share the layout; each brings its own colours, type and decorations. */
-const components: Partial<ThemeComponents> = { Header, Footer, Hero, Spotlight, ListingCard }
+const components: Partial<ThemeComponents> = { Header, Footer, Hero, Spotlight, ListingCard, Team }
 const fonts = (families: string) => `https://fonts.googleapis.com/css2?${families}&display=swap`
 
 /** "Roastery": warm and hand-made. Cream paper, espresso brown, a serif with character. */

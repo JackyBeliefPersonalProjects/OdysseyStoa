@@ -2,7 +2,7 @@ import type React from 'react'
 import Link from 'next/link'
 import { extensionBlockRenderers } from '@/extensions/frontend'
 import type { PageContext } from '@/i18n/server'
-import { fetchListings, getSpotlightItems } from '@/lib/content'
+import { fetchListings, getSpotlightItems, getTeamMembers } from '@/lib/content'
 import type { Page } from '@/payload-types'
 import { resolveTheme } from '@/themes'
 import type { BlockOf } from '@/themes/types'
@@ -40,6 +40,12 @@ async function SpotlightSection({ ctx, block }: { ctx: PageContext; block: Block
   return <Spotlight ctx={ctx} items={items} heading={block.heading} variant={block.variant ?? 'theme'} />
 }
 
+async function TeamSection({ ctx, block }: { ctx: PageContext; block: BlockOf<'team'> }) {
+  const { Team } = resolveTheme(ctx.site.theme).components
+  const members = await getTeamMembers({ locale: ctx.locale, limit: block.limit ?? 4, branch: ctx.branch })
+  return <Team ctx={ctx} members={members} heading={block.heading} intro={block.intro} />
+}
+
 /** Renders Page blocks with the active theme. Unknown block types fall back to extension renderers. */
 export function RenderBlocks({ ctx, blocks }: { ctx: PageContext; blocks?: Page['layout'] }) {
   if (!blocks?.length) return null
@@ -53,6 +59,8 @@ export function RenderBlocks({ ctx, blocks }: { ctx: PageContext; blocks?: Page[
             return <theme.Hero key={key} ctx={ctx} block={block} />
           case 'spotlight':
             return <SpotlightSection key={key} ctx={ctx} block={block} />
+          case 'team':
+            return <TeamSection key={key} ctx={ctx} block={block} />
           case 'content':
             return (
               <section key={key} className="section container narrow">

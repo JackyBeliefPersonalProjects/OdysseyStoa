@@ -16,6 +16,7 @@ export const es: Messages = {
   'common.no': 'No',
   'home.tip': 'Consejo: crea en el panel una página con el slug "home" para diseñar esta página.',
   'spotlight.heading': 'Destacados',
+  'team.heading': 'Nuestro equipo',
   'detail.interested': '¿Te interesa? Escríbenos',
   'detail.orDirect': 'O contáctanos directamente:',
   'inquiry.heading': 'Envíanos un mensaje',

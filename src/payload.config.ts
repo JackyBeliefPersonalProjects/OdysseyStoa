@@ -14,6 +14,7 @@ import { createListingTypes } from './collections/ListingTypes'
 import { Media } from './collections/Media'
 import { createPages } from './collections/Pages'
 import { Spotlights } from './collections/Spotlights'
+import { TeamMembers } from './collections/TeamMembers'
 import { createBranches } from './collections/Branches'
 import { Users } from './collections/Users'
 import { createSite } from './globals/Site'
@@ -54,6 +55,7 @@ export default buildConfig({
     Categories,
     createPages(odyssey.blocks),
     Spotlights,
+    TeamMembers,
     createBranches(odyssey.themes),
     Inquiries,
     Media,
