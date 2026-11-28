@@ -72,6 +72,7 @@ export interface Config {
     categories: Category;
     pages: Page;
     spotlights: Spotlight;
+    branches: Branch;
     inquiries: Inquiry;
     media: Media;
     users: User;
@@ -87,6 +88,7 @@ export interface Config {
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
     pages: PagesSelect<false> | PagesSelect<true>;
     spotlights: SpotlightsSelect<false> | SpotlightsSelect<true>;
+    branches: BranchesSelect<false> | BranchesSelect<true>;
     inquiries: InquiriesSelect<false> | InquiriesSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
@@ -152,6 +154,10 @@ export interface Listing {
   listingType: number | ListingType;
   categories?: (number | Category)[] | null;
   featured?: boolean | null;
+  /**
+   * Leave empty to show it at every branch.
+   */
+  branches?: (number | Branch)[] | null;
   /**
    * Still shown, marked as sold out.
    */
@@ -316,6 +322,88 @@ export interface Media {
   };
 }
 /**
+ * Your locations. The first one (lowest order) is the main location shown by default.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "branches".
+ */
+export interface Branch {
+  id: number;
+  title: string;
+  /**
+   * Leave empty to generate from the title.
+   */
+  slug?: string | null;
+  active?: boolean | null;
+  order?: number | null;
+  /**
+   * Empty = the site theme. Switching branch switches the whole look.
+   */
+  theme?: ('classic' | 'midnight' | 'roastery' | 'harbour' | 'cedar') | null;
+  headline?: string | null;
+  intro?: string | null;
+  heroImage?: (number | null) | Media;
+  business?: {
+    streetAddress?: string | null;
+    locality?: string | null;
+    region?: string | null;
+    postalCode?: string | null;
+    country?: string | null;
+    latitude?: number | null;
+    longitude?: number | null;
+    priceRange?: string | null;
+    /**
+     * e.g. Queens, Brooklyn, Manhattan
+     */
+    serviceArea?: string | null;
+    /**
+     * Used for "Open now". IANA name, e.g. America/New_York
+     */
+    timeZone?: string | null;
+    openingHours?:
+      | {
+          days: ('Mo' | 'Tu' | 'We' | 'Th' | 'Fr' | 'Sa' | 'Su')[];
+          opens: string;
+          closes: string;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  phone?: string | null;
+  email?: string | null;
+  /**
+   * Empty = the site-wide buttons.
+   */
+  contactChannels?:
+    | {
+        type:
+          | 'whatsapp'
+          | 'telegram'
+          | 'wechat'
+          | 'line'
+          | 'kakaotalk'
+          | 'phone'
+          | 'sms'
+          | 'email'
+          | 'instagram'
+          | 'facebook'
+          | 'tiktok'
+          | 'xiaohongshu'
+          | 'youtube'
+          | 'x'
+          | 'maps'
+          | 'website';
+        value: string;
+        label?: string | null;
+        qrCode?: (number | null) | Media;
+        placements?: ('header' | 'footer' | 'listing')[] | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * The page with slug "home" is used as the homepage.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -445,6 +533,10 @@ export interface Spotlight {
   image?: (number | null) | Media;
   linkLabel?: string | null;
   linkHref?: string | null;
+  /**
+   * Leave empty to show it at every branch.
+   */
+  branches?: (number | Branch)[] | null;
   active?: boolean | null;
   order?: number | null;
   startsAt?: string | null;
@@ -543,6 +635,10 @@ export interface PayloadLockedDocument {
         value: number | Spotlight;
       } | null)
     | ({
+        relationTo: 'branches';
+        value: number | Branch;
+      } | null)
+    | ({
         relationTo: 'inquiries';
         value: number | Inquiry;
       } | null)
@@ -606,6 +702,7 @@ export interface ListingsSelect<T extends boolean = true> {
   listingType?: T;
   categories?: T;
   featured?: T;
+  branches?: T;
   soldOut?: T;
   summary?: T;
   coverImage?: T;
@@ -784,10 +881,61 @@ export interface SpotlightsSelect<T extends boolean = true> {
   image?: T;
   linkLabel?: T;
   linkHref?: T;
+  branches?: T;
   active?: T;
   order?: T;
   startsAt?: T;
   endsAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "branches_select".
+ */
+export interface BranchesSelect<T extends boolean = true> {
+  title?: T;
+  slug?: T;
+  active?: T;
+  order?: T;
+  theme?: T;
+  headline?: T;
+  intro?: T;
+  heroImage?: T;
+  business?:
+    | T
+    | {
+        streetAddress?: T;
+        locality?: T;
+        region?: T;
+        postalCode?: T;
+        country?: T;
+        latitude?: T;
+        longitude?: T;
+        priceRange?: T;
+        serviceArea?: T;
+        timeZone?: T;
+        openingHours?:
+          | T
+          | {
+              days?: T;
+              opens?: T;
+              closes?: T;
+              id?: T;
+            };
+      };
+  phone?: T;
+  email?: T;
+  contactChannels?:
+    | T
+    | {
+        type?: T;
+        value?: T;
+        label?: T;
+        qrCode?: T;
+        placements?: T;
+        id?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
 }
@@ -939,7 +1087,7 @@ export interface Site {
    */
   siteUrl?: string | null;
   languages?: ('zh-Hant' | 'zh-Hans' | 'es' | 'ko' | 'ru')[] | null;
-  theme: 'classic' | 'midnight' | 'roastery';
+  theme: 'classic' | 'midnight' | 'roastery' | 'harbour' | 'cedar';
   /**
    * Hex value, e.g. #1f4d3a
    */

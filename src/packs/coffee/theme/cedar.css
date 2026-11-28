@@ -1,0 +1,95 @@
+/*
+ * Cedar (Vancouver branch): the Pacific Northwest. Misty grey-green, deep forest, cedar wood,
+ * mountains behind the city and a quiet, outdoorsy, modern feel.
+ */
+.pack-coffee.theme-cedar {
+  --bg: #edf1ef;
+  --surface: #ffffff;
+  --text: #1c2a28;
+  --muted: #5b6e6a;
+  --border: #d5dfdb;
+  --accent: #2f6b5a;
+  --accent-contrast: #ffffff;
+  --cedar: #a65a32;
+  --forest: #1c2a28;
+  --radius: 22px;
+  --font-heading: 'Outfit', 'Noto Sans TC', system-ui, sans-serif;
+  --font-body: 'Inter', 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif;
+  --header-bg: rgba(237, 241, 239, 0.9);
+  --topbar-bg: var(--accent);
+  --topbar-fg: #eaf4f0;
+  --footer-bg: var(--forest);
+  --footer-fg: #e7efec;
+  --footer-dim: #a8bab5;
+  --footer-accent: #e3b28f;
+  --chip-bg: #e2ece8;
+  --chip-fg: #2f6b5a;
+  --countdown-bg: #f6e4d8;
+  --badge-bg: var(--cedar);
+  --badge-fg: #ffffff;
+  --stamp: var(--forest);
+  --shadow: rgba(28, 42, 40, 0.28);
+  --bean-light: #c9a27a;
+  --bean-dark: #3a2416;
+  --bean-off: #dfe7e3;
+}
+
+.theme-cedar h1,
+.theme-cedar h2,
+.theme-cedar h3 {
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.theme-cedar .rst-eyebrow {
+  color: var(--cedar);
+}
+.theme-cedar .rst-price {
+  color: var(--cedar);
+}
+
+/* Hero: soft mist above, a mountain range at the bottom edge. */
+.theme-cedar .rst-hero {
+  position: relative;
+  padding-bottom: 120px;
+  background: linear-gradient(180deg, #e3ebe8 0%, var(--bg) 70%);
+}
+.theme-cedar .rst-hero::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 110px;
+  pointer-events: none;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 120' preserveAspectRatio='none'%3E%3Cpath d='M0 120 L0 70 L120 30 L210 62 L330 8 L470 70 L560 40 L690 82 L820 20 L960 74 L1080 36 L1200 70 L1330 28 L1440 60 L1440 120 Z' fill='%23b8c9c3'/%3E%3Cpath d='M0 120 L0 92 L150 60 L260 88 L400 50 L520 96 L650 66 L780 100 L900 58 L1040 98 L1170 70 L1300 96 L1440 74 L1440 120 Z' fill='%23839f97'/%3E%3C/svg%3E")
+      bottom / 100% 100% no-repeat;
+}
+.theme-cedar .rst-hero-inner {
+  position: relative;
+  z-index: 1;
+}
+.theme-cedar .rst-card,
+.theme-cedar .rst-spot {
+  border-color: transparent;
+  box-shadow: 0 10px 30px -22px var(--shadow);
+}
+.theme-cedar .rst-chips li {
+  border-radius: 8px;
+}
+
+/* Footer: tree line along the top edge. */
+.theme-cedar .rst-footer {
+  position: relative;
+  padding-top: 96px;
+}
+.theme-cedar .rst-footer::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: 0;
+  right: 0;
+  height: 56px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 56' preserveAspectRatio='none'%3E%3Cpath d='M0 0 H240 V8 L228 8 L220 40 L212 8 L196 8 L186 48 L176 8 L160 8 L150 36 L140 8 L124 8 L112 52 L100 8 L84 8 L74 38 L64 8 L48 8 L38 46 L28 8 L14 8 L8 30 L2 8 L0 8 Z' fill='%23edf1ef'/%3E%3C/svg%3E")
+    top / 240px 56px repeat-x;
+}

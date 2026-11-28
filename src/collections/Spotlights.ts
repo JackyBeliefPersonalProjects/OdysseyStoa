@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 import { isLoggedIn } from '@/access'
 import { t } from '@/lib/i18n'
+import { branchesRelationField } from './Branches'
 
 /**
  * The "headline" area every vertical has (new beans this month, therapists available today,
@@ -60,6 +61,7 @@ export const Spotlights: CollectionConfig = {
         { name: 'linkHref', type: 'text', label: t('Button link', '按钮链接') },
       ],
     },
+    branchesRelationField,
     { name: 'active', type: 'checkbox', defaultValue: true, label: t('Active', '启用'), admin: { position: 'sidebar' } },
     { name: 'order', type: 'number', defaultValue: 0, label: t('Order', '排序'), admin: { position: 'sidebar' } },
     {

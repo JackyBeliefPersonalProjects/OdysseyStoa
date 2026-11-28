@@ -14,7 +14,11 @@ export const coffeePack = definePack({
     en: 'Roastery or café: beans, drinks menu, merch and collectibles, opening hours.',
     zh: '烘焙坊或咖啡馆：咖啡豆、饮品菜单、周边和公仔、营业时间。',
   },
-  themes: [{ id: 'roastery', label: { en: 'Roastery (warm, hand-made)', zh: '烘焙坊（温暖手作）' } }],
+  themes: [
+    { id: 'roastery', label: { en: 'Roastery (warm, hand-made)', zh: '烘焙坊（温暖手作）' } },
+    { id: 'harbour', label: { en: 'Harbour (Hong Kong night, neon)', zh: '港夜（香港夜色霓虹）' } },
+    { id: 'cedar', label: { en: 'Cedar (Vancouver, forest and mountains)', zh: '雪松（温哥华山林）' } },
+  ],
   defaultTheme: 'roastery',
   suggestedLocales: ['zh-Hant', 'es'],
   messages: coffeeMessages,

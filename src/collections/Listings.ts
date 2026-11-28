@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 import { isLoggedIn, publishedOrLoggedIn } from '@/access'
 import { slugField } from '@/fields/slug'
+import { branchesRelationField } from './Branches'
 import { t } from '@/lib/i18n'
 import type { ListingFieldRegistry } from '@/listing-fields/registry'
 import type { ListingFieldDefinition } from '@/listing-fields/types'
@@ -54,6 +55,7 @@ export const createListings = (registry: ListingFieldRegistry): CollectionConfig
         label: t('Featured', '精选'),
         admin: { position: 'sidebar' },
       },
+      branchesRelationField,
       {
         name: 'soldOut',
         type: 'checkbox',

@@ -17,7 +17,7 @@ const DAY_URI: Record<string, string> = {
 const abs = (ctx: PageContext, url: string | null) => (url ? new URL(url, ctx.absolute('/')).toString() : undefined)
 
 /** schema.org LocalBusiness (or the pack's subtype) for the homepage: name, address, hours. */
-export const localBusinessJsonLd = (ctx: PageContext) => {
+export const localBusinessJsonLd = (ctx: PageContext, opts: { name?: string; path?: string } = {}) => {
   const { site } = ctx
   const b = site.business ?? {}
   const sameAs = (site.contactChannels ?? [])
@@ -26,9 +26,9 @@ export const localBusinessJsonLd = (ctx: PageContext) => {
   return {
     '@context': 'https://schema.org',
     '@type': activePack.schemaOrg?.business ?? 'LocalBusiness',
-    name: site.name,
+    name: opts.name ?? site.name,
     description: site.metaDescription || site.tagline || undefined,
-    url: ctx.absolute('/'),
+    url: ctx.absolute(opts.path ?? '/'),
     logo: abs(ctx, mediaUrl(site.logo)),
     image: abs(ctx, mediaUrl(site.ogImage)),
     telephone: site.phone || undefined,

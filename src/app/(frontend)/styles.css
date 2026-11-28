@@ -662,3 +662,66 @@ table.hours td {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
+
+/* Branches */
+.branch-switch summary {
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.branch-switch {
+  min-width: 0;
+  flex: 0 1 auto;
+}
+.header-tools .contact-button,
+.header-tools a {
+  white-space: nowrap;
+}
+@media (max-width: 640px) {
+  .header-tools {
+    gap: 8px;
+  }
+  .branch-switch summary {
+    max-width: 42vw;
+  }
+}
+.branch-switch-all {
+  border-top: 1px solid var(--border);
+  margin-top: 4px;
+  padding-top: 4px;
+}
+.other-branches {
+  margin-top: 32px;
+}
+.other-branches h3 {
+  margin: 0 0 12px;
+  font-size: 1rem;
+}
+.other-branches ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+}
+.other-branches a {
+  display: flex;
+  flex-direction: column;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  text-decoration: none;
+  background: var(--surface);
+}
+.location-card .open-now {
+  margin-top: 8px;
+}
+
+.branch-only {
+  margin: 0 0 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius, 8px);
+  background: color-mix(in srgb, var(--accent, #333) 10%, transparent);
+}

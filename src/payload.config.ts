@@ -14,6 +14,7 @@ import { createListingTypes } from './collections/ListingTypes'
 import { Media } from './collections/Media'
 import { createPages } from './collections/Pages'
 import { Spotlights } from './collections/Spotlights'
+import { createBranches } from './collections/Branches'
 import { Users } from './collections/Users'
 import { createSite } from './globals/Site'
 import { DEFAULT_LOCALE, LOCALE_META, SUPPORTED_LOCALES } from './i18n/config'
@@ -53,6 +54,7 @@ export default buildConfig({
     Categories,
     createPages(odyssey.blocks),
     Spotlights,
+    createBranches(odyssey.themes),
     Inquiries,
     Media,
     Users,

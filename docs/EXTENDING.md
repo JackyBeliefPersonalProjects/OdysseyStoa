@@ -75,6 +75,8 @@ export const extensionThemes = {
 
 主题还可以带 `stylesheets`（如 Google Fonts 链接），会在 `<head>` 里加载。
 
+一个行业包里的几套主题可以共用组件，只换 CSS 变量（例子：咖啡包的 `roastery`、`harbour`、`cedar`，className 分别是 `pack-coffee theme-…`）。分店可以各选一个主题，访客切换分店时整站跟着换（见 [TECH-PLAN.md §9.8](./TECH-PLAN.md#98-分店多门店所有行业通用)）。组件里用 `ctx.branch`、`ctx.branches` 读当前分店；`ctx.site` 已经是合并了分店地址、电话、联系方式后的设置。
+
 ## 5. 新行业包
 
 行业包是一类商家的整套默认配置，见 [TECH-PLAN.md §9.1](./TECH-PLAN.md#91-行业包vertical-pack)。

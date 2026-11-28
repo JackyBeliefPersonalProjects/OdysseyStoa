@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { localeFromPrefix } from '@/i18n/config'
+import { BRANCH_COOKIE, BRANCH_HEADER, BRANCH_PARAM, LOCATIONS_PATH, isBranchSlug } from '@/lib/branches-shared'
 
 /**
  * Language routing. Front-end pages live under `app/(frontend)/[locale]/`:
@@ -8,11 +9,27 @@ import { localeFromPrefix } from '@/i18n/config'
  * The original path (without locale) is passed on in `x-ostoa-path` for the language switcher.
  * Whether a language is enabled, and "/en/…" → "/…" for the default language, is decided in
  * `getPageContext()` because those settings live in the database.
+ *
+ * Branches: `?branch=<slug>` remembers the visitor's branch in a cookie and redirects to the
+ * clean URL; `/locations/<slug>` always shows that branch. The choice is passed on in
+ * `x-ostoa-branch`; unknown slugs fall back to the main location in `getPageContext()`.
  */
+const YEAR = 60 * 60 * 24 * 365
+
 export function proxy(req: NextRequest) {
   const { pathname, search } = req.nextUrl
   const segments = pathname.split('/')
   const first = segments[1]
+
+  const picked = req.nextUrl.searchParams.get(BRANCH_PARAM)
+  if (picked !== null) {
+    const url = req.nextUrl.clone()
+    url.searchParams.delete(BRANCH_PARAM)
+    const res = NextResponse.redirect(url, 303)
+    if (isBranchSlug(picked)) res.cookies.set(BRANCH_COOKIE, picked, { path: '/', maxAge: YEAR, sameSite: 'lax' })
+    else res.cookies.delete(BRANCH_COOKIE)
+    return res
+  }
 
   // Never expose the internal segment.
   if (first === 'default') {
@@ -21,16 +38,31 @@ export function proxy(req: NextRequest) {
     return NextResponse.redirect(url, 308)
   }
 
+  const prefixed = Boolean(localeFromPrefix(first))
+  const rest = prefixed ? `/${segments.slice(2).join('/')}` : pathname
   const headers = new Headers(req.headers)
-  if (localeFromPrefix(first)) {
-    headers.set('x-ostoa-path', `/${segments.slice(2).join('/')}${search}`)
-    return NextResponse.next({ request: { headers } })
-  }
+  headers.set('x-ostoa-path', `${rest}${search}`)
 
-  headers.set('x-ostoa-path', `${pathname}${search}`)
-  const url = req.nextUrl.clone()
-  url.pathname = `/default${pathname === '/' ? '' : pathname}`
-  return NextResponse.rewrite(url, { request: { headers } })
+  // Which branch: the location page being viewed, else the visitor's saved choice.
+  const locationSlug = rest.startsWith(`${LOCATIONS_PATH}/`) ? decodeURIComponent(rest.split('/')[2] ?? '') : null
+  const saved = req.cookies.get(BRANCH_COOKIE)?.value
+  const branch = isBranchSlug(locationSlug) ? locationSlug : isBranchSlug(saved) ? saved : null
+  if (branch) headers.set(BRANCH_HEADER, branch)
+  else headers.delete(BRANCH_HEADER)
+
+  let res: NextResponse
+  if (prefixed) {
+    res = NextResponse.next({ request: { headers } })
+  } else {
+    const url = req.nextUrl.clone()
+    url.pathname = `/default${pathname === '/' ? '' : pathname}`
+    res = NextResponse.rewrite(url, { request: { headers } })
+  }
+  // Opening a location page also makes it the visitor's branch for the rest of the site.
+  if (isBranchSlug(locationSlug) && locationSlug !== saved) {
+    res.cookies.set(BRANCH_COOKIE, locationSlug, { path: '/', maxAge: YEAR, sameSite: 'lax' })
+  }
+  return res
 }
 
 export const config = {

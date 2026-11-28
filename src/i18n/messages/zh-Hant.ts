@@ -55,5 +55,12 @@ export const zhHant: Messages = {
   'time.d': '{n} 天',
   'time.h': '{n} 小時',
   'time.m': '{n} 分',
+  'branch.switch': '分店',
+  'branch.all': '全部分店',
+  'branch.heading': '我們的分店',
+  'branch.other': '其他分店',
+  'branch.view': '地址與營業時間',
+  'branch.shopHere': '逛逛這家分店',
+  'branch.onlyHere': '僅限分店',
   'notTranslated': '此頁面尚未提供您的語言版本。',
 }

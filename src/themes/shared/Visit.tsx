@@ -1,6 +1,7 @@
 import { OpenNow } from '@/components/OpenNow'
 import { openNowLabels } from '@/components/time-labels'
 import type { PageContext } from '@/i18n/server'
+import { LOCATIONS_PATH } from '@/lib/branches-shared'
 import { dayName, weekRows } from '@/lib/opening-hours'
 
 /** Google Maps directions link from the business address, or its coordinates. */
@@ -57,6 +58,28 @@ export function Visit({ ctx, heading, note }: { ctx: PageContext; heading?: stri
           </table>
         )}
       </div>
+      <OtherBranches ctx={ctx} />
     </section>
+  )
+}
+
+/** Links to the other locations, under the current one's address and hours. */
+export function OtherBranches({ ctx }: { ctx: PageContext }) {
+  const others = ctx.branches.filter((b) => b.id !== ctx.branch?.id)
+  if (!others.length) return null
+  return (
+    <div className="other-branches">
+      <h3>{ctx.t('branch.other')}</h3>
+      <ul>
+        {others.map((b) => (
+          <li key={b.id}>
+            <a href={ctx.href(`${LOCATIONS_PATH}/${b.slug}`)}>
+              <strong>{b.title}</strong>
+              <span className="muted">{[b.business?.streetAddress, b.business?.locality].filter(Boolean).join(', ')}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
   )
 }

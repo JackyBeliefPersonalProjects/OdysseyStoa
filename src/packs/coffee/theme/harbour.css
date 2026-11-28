@@ -1,0 +1,142 @@
+/*
+ * Harbour (Hong Kong branch): a late-night Hong Kong feel. Rain-dark streets, neon pink and
+ * cyan signs, a retro city-pop and cinematic mood, with film grain and vertical shop-sign type.
+ */
+.pack-coffee.theme-harbour {
+  --bg: #0d1317;
+  --surface: #141c21;
+  --text: #f3ede4;
+  --muted: #9db0b3;
+  --border: #233239;
+  --accent: #ff4f8b;
+  --accent-contrast: #0d1317;
+  --neon-cyan: #3fe3d4;
+  --neon-pink: #ff4f8b;
+  --radius: 6px;
+  --font-heading: 'Playfair Display', 'Noto Serif TC', 'Songti TC', serif;
+  --font-body: 'DM Sans', 'Noto Sans TC', 'PingFang TC', system-ui, sans-serif;
+  --header-bg: rgba(13, 19, 23, 0.88);
+  --topbar-bg: #070b0d;
+  --topbar-fg: #c8f6f1;
+  --footer-bg: #070b0d;
+  --footer-fg: #e9e2d8;
+  --footer-dim: #8aa0a4;
+  --footer-accent: var(--neon-cyan);
+  --chip-bg: rgba(63, 227, 212, 0.1);
+  --chip-fg: var(--neon-cyan);
+  --countdown-bg: rgba(255, 79, 139, 0.14);
+  --badge-bg: var(--neon-cyan);
+  --badge-fg: #071012;
+  --stamp: var(--neon-pink);
+  --shadow: rgba(255, 79, 139, 0.35);
+  --bean-light: #6fd9cf;
+  --bean-dark: #ff4f8b;
+  --bean-off: #263238;
+}
+
+/* Film grain over everything, like a night shot on film. */
+.theme-harbour::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 50;
+  opacity: 0.07;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.theme-harbour h1 {
+  font-style: italic;
+  font-weight: 700;
+}
+.theme-harbour h2 {
+  font-style: italic;
+}
+.theme-harbour h2::after {
+  content: '';
+  display: block;
+  width: 56px;
+  height: 3px;
+  margin-top: 12px;
+  background: linear-gradient(90deg, var(--neon-pink), var(--neon-cyan));
+  box-shadow: 0 0 12px var(--neon-pink);
+}
+.theme-harbour .rst-eyebrow {
+  color: var(--neon-cyan);
+  text-shadow: 0 0 8px rgba(63, 227, 212, 0.8), 0 0 22px rgba(63, 227, 212, 0.45);
+}
+.theme-harbour .brand {
+  color: #fff;
+  text-shadow: 0 0 10px rgba(255, 79, 139, 0.7);
+}
+.theme-harbour .button {
+  background: var(--neon-pink);
+  color: #0d1317;
+  box-shadow: 0 0 0 1px rgba(255, 79, 139, 0.6), 0 0 24px rgba(255, 79, 139, 0.45);
+}
+
+/* Hero: rain-streaked night, neon frame and a vertical shop sign. */
+.theme-harbour .rst-hero {
+  background:
+    repeating-linear-gradient(100deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 9px),
+    radial-gradient(60% 80% at 85% 20%, rgba(255, 79, 139, 0.22), transparent 70%),
+    radial-gradient(50% 70% at 10% 90%, rgba(63, 227, 212, 0.16), transparent 70%);
+  padding-bottom: 56px;
+}
+.theme-harbour .rst-hero-media {
+  position: relative;
+}
+.theme-harbour .rst-hero-media img {
+  border: 2px solid var(--neon-pink);
+  box-shadow: 0 0 0 6px rgba(255, 79, 139, 0.12), 0 0 40px rgba(255, 79, 139, 0.45), 0 0 90px rgba(63, 227, 212, 0.18);
+}
+.theme-harbour .rst-hero-media::after {
+  content: '港 式 咖 啡';
+  position: absolute;
+  top: 18px;
+  right: -14px;
+  writing-mode: vertical-rl;
+  padding: 14px 8px;
+  border: 2px solid var(--neon-cyan);
+  border-radius: 4px;
+  background: rgba(7, 11, 13, 0.85);
+  color: var(--neon-cyan);
+  font-family: 'Noto Serif TC', serif;
+  font-weight: 900;
+  font-size: 1.05rem;
+  letter-spacing: 0.1em;
+  text-shadow: 0 0 6px var(--neon-cyan), 0 0 18px rgba(63, 227, 212, 0.6);
+  box-shadow: 0 0 18px rgba(63, 227, 212, 0.45);
+}
+
+.theme-harbour .rst-card:hover,
+.theme-harbour .rst-spot:hover {
+  border-color: var(--neon-pink);
+}
+.theme-harbour .rst-price {
+  color: var(--neon-cyan);
+}
+.theme-harbour .rst-card.is-sold-out .card-media img {
+  filter: grayscale(1) brightness(0.55);
+}
+.theme-harbour .rst-stamp {
+  text-shadow: 0 0 8px var(--neon-pink);
+  box-shadow: 0 0 16px rgba(255, 79, 139, 0.6);
+}
+.theme-harbour .open-now.is-open .open-dot {
+  background: var(--neon-cyan);
+  box-shadow: 0 0 0 4px rgba(63, 227, 212, 0.2), 0 0 10px var(--neon-cyan);
+}
+.theme-harbour .text-link {
+  color: var(--neon-pink);
+}
+.theme-harbour .lang-switch ul {
+  background: var(--surface);
+}
+
+@media (max-width: 860px) {
+  .theme-harbour .rst-hero-media::after {
+    right: 8px;
+    font-size: 0.9rem;
+  }
+}

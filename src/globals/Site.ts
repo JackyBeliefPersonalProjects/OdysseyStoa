@@ -1,4 +1,4 @@
-import type { GlobalConfig } from 'payload'
+import type { Field, GlobalConfig } from 'payload'
 import { anyone, isAdmin } from '@/access'
 import { DEFAULT_LOCALE, LOCALE_META, SUPPORTED_LOCALES } from '@/i18n/config'
 import { CONTACT_CHANNEL_TYPES, CONTACT_PLACEMENTS } from '@/lib/contact-channels'
@@ -34,6 +34,122 @@ const channelLabels: Record<(typeof CONTACT_CHANNEL_TYPES)[number], string> = {
   maps: 'Map / directions 地图导航',
   website: 'Website 网站',
 }
+
+/** One-tap contact buttons (WhatsApp, WeChat…). Used by Site settings and by each branch. */
+export const contactChannelsField = (): Field => ({
+  name: 'contactChannels',
+  type: 'array',
+  label: t('Contact buttons', '联系按钮'),
+  labels: { singular: t('Channel', '渠道'), plural: t('Channels', '渠道') },
+  admin: {
+    description: t(
+      'Shown as one-tap buttons. WhatsApp: phone number with country code. Telegram: username. WeChat: your WeChat ID, plus a QR code image.',
+      '显示为一键联系按钮。WhatsApp 填带国家区号的手机号；Telegram 填用户名；微信填微信号，并上传二维码图片。',
+    ),
+  },
+  fields: [
+    {
+      type: 'row',
+      fields: [
+        {
+          name: 'type',
+          type: 'select',
+          required: true,
+          label: t('Channel', '渠道'),
+          options: CONTACT_CHANNEL_TYPES.map((c) => ({ label: channelLabels[c], value: c })),
+        },
+        { name: 'value', type: 'text', required: true, label: t('Number, username or link', '号码、用户名或链接') },
+      ],
+    },
+    { name: 'label', type: 'text', localized: true, label: t('Button text (optional)', '按钮文字（可选）') },
+    {
+      name: 'qrCode',
+      type: 'upload',
+      relationTo: 'media',
+      label: t('QR code image', '二维码图片'),
+      admin: { condition: (_, s) => ['wechat', 'line', 'kakaotalk', 'whatsapp'].includes(s?.type) },
+    },
+    {
+      name: 'placements',
+      type: 'select',
+      hasMany: true,
+      defaultValue: ['footer', 'listing'],
+      label: t('Show in', '显示位置'),
+      options: CONTACT_PLACEMENTS.map((p) => ({
+        value: p,
+        label: { header: t('Header', '页头'), footer: t('Footer', '页脚'), listing: t('Listing pages', '条目详情页') }[p],
+      })),
+    },
+  ],
+})
+
+/** Address, coordinates, time zone and opening hours. Used by Site settings and by each branch. */
+export const businessField = (label: false | Record<string, string> = false): Field =>
+  ({ ...{
+  name: 'business',
+  type: 'group',
+  label: false,
+  fields: [
+    {
+      type: 'row',
+      fields: [
+        { name: 'streetAddress', type: 'text', label: t('Street address', '街道地址') },
+        { name: 'locality', type: 'text', label: t('City / neighborhood', '城市/街区'), defaultValue: 'New York' },
+      ],
+    },
+    {
+      type: 'row',
+      fields: [
+        { name: 'region', type: 'text', label: t('State', '州'), defaultValue: 'NY' },
+        { name: 'postalCode', type: 'text', label: t('ZIP code', '邮编') },
+        { name: 'country', type: 'text', label: t('Country', '国家'), defaultValue: 'US' },
+      ],
+    },
+    {
+      type: 'row',
+      fields: [
+        { name: 'latitude', type: 'number', label: t('Latitude', '纬度') },
+        { name: 'longitude', type: 'number', label: t('Longitude', '经度') },
+        { name: 'priceRange', type: 'text', label: t('Price range, e.g. $$', '价位，例如 $$') },
+      ],
+    },
+    {
+      name: 'serviceArea',
+      type: 'text',
+      label: t('Service area (for home visits)', '服务区域（上门服务）'),
+      admin: { description: t('e.g. Queens, Brooklyn, Manhattan', '例如 Queens, Brooklyn, Manhattan') },
+    },
+    {
+      name: 'timeZone',
+      type: 'text',
+      defaultValue: 'America/New_York',
+      label: t('Time zone', '时区'),
+      admin: { description: t('Used for "Open now". IANA name, e.g. America/New_York', '用于显示「营业中」。IANA 名称，例如 America/New_York') },
+    },
+    {
+      name: 'openingHours',
+      type: 'array',
+      label: t('Opening hours', '营业时间'),
+      fields: [
+        {
+          type: 'row',
+          fields: [
+            {
+              name: 'days',
+              type: 'select',
+              hasMany: true,
+              required: true,
+              label: t('Days', '星期'),
+              options: DAYS.map((d) => ({ value: d, label: t(...dayLabels[d]) })),
+            },
+            { name: 'opens', type: 'text', required: true, label: t('Opens (HH:MM)', '开门（HH:MM）'), validate: hhmm },
+            { name: 'closes', type: 'text', required: true, label: t('Closes (HH:MM)', '关门（HH:MM）'), validate: hhmm },
+          ],
+        },
+      ],
+    },
+  ],
+}, label }) as Field
 
 /**
  * Site-wide settings. One site per deployment ("one instance per client"), so this is a global.
@@ -119,52 +235,7 @@ export const createSite = (themes: ThemeManifest[], defaultTheme?: string): Glob
             { name: 'email', type: 'email', label: t('Public email', '公开邮箱') },
             { name: 'phone', type: 'text', label: t('Phone', '电话') },
             { name: 'address', type: 'textarea', label: t('Address', '地址') },
-            {
-              name: 'contactChannels',
-              type: 'array',
-              label: t('Contact buttons', '联系按钮'),
-              labels: { singular: t('Channel', '渠道'), plural: t('Channels', '渠道') },
-              admin: {
-                description: t(
-                  'Shown as one-tap buttons. WhatsApp: phone number with country code. Telegram: username. WeChat: your WeChat ID, plus a QR code image.',
-                  '显示为一键联系按钮。WhatsApp 填带国家区号的手机号；Telegram 填用户名；微信填微信号，并上传二维码图片。',
-                ),
-              },
-              fields: [
-                {
-                  type: 'row',
-                  fields: [
-                    {
-                      name: 'type',
-                      type: 'select',
-                      required: true,
-                      label: t('Channel', '渠道'),
-                      options: CONTACT_CHANNEL_TYPES.map((c) => ({ label: channelLabels[c], value: c })),
-                    },
-                    { name: 'value', type: 'text', required: true, label: t('Number, username or link', '号码、用户名或链接') },
-                  ],
-                },
-                { name: 'label', type: 'text', localized: true, label: t('Button text (optional)', '按钮文字（可选）') },
-                {
-                  name: 'qrCode',
-                  type: 'upload',
-                  relationTo: 'media',
-                  label: t('QR code image', '二维码图片'),
-                  admin: { condition: (_, s) => ['wechat', 'line', 'kakaotalk', 'whatsapp'].includes(s?.type) },
-                },
-                {
-                  name: 'placements',
-                  type: 'select',
-                  hasMany: true,
-                  defaultValue: ['footer', 'listing'],
-                  label: t('Show in', '显示位置'),
-                  options: CONTACT_PLACEMENTS.map((p) => ({
-                    value: p,
-                    label: { header: t('Header', '页头'), footer: t('Footer', '页脚'), listing: t('Listing pages', '条目详情页') }[p],
-                  })),
-                },
-              ],
-            },
+            contactChannelsField(),
             {
               name: 'inquiryRecipients',
               type: 'text',
@@ -180,71 +251,7 @@ export const createSite = (themes: ThemeManifest[], defaultTheme?: string): Glob
             '用于 Google 本地搜索（结构化数据），请与 Google 商家资料保持完全一致。',
           ),
           fields: [
-            {
-              name: 'business',
-              type: 'group',
-              label: false,
-              fields: [
-                {
-                  type: 'row',
-                  fields: [
-                    { name: 'streetAddress', type: 'text', label: t('Street address', '街道地址') },
-                    { name: 'locality', type: 'text', label: t('City / neighborhood', '城市/街区'), defaultValue: 'New York' },
-                  ],
-                },
-                {
-                  type: 'row',
-                  fields: [
-                    { name: 'region', type: 'text', label: t('State', '州'), defaultValue: 'NY' },
-                    { name: 'postalCode', type: 'text', label: t('ZIP code', '邮编') },
-                    { name: 'country', type: 'text', label: t('Country', '国家'), defaultValue: 'US' },
-                  ],
-                },
-                {
-                  type: 'row',
-                  fields: [
-                    { name: 'latitude', type: 'number', label: t('Latitude', '纬度') },
-                    { name: 'longitude', type: 'number', label: t('Longitude', '经度') },
-                    { name: 'priceRange', type: 'text', label: t('Price range, e.g. $$', '价位，例如 $$') },
-                  ],
-                },
-                {
-                  name: 'serviceArea',
-                  type: 'text',
-                  label: t('Service area (for home visits)', '服务区域（上门服务）'),
-                  admin: { description: t('e.g. Queens, Brooklyn, Manhattan', '例如 Queens, Brooklyn, Manhattan') },
-                },
-                {
-                  name: 'timeZone',
-                  type: 'text',
-                  defaultValue: 'America/New_York',
-                  label: t('Time zone', '时区'),
-                  admin: { description: t('Used for "Open now". IANA name, e.g. America/New_York', '用于显示「营业中」。IANA 名称，例如 America/New_York') },
-                },
-                {
-                  name: 'openingHours',
-                  type: 'array',
-                  label: t('Opening hours', '营业时间'),
-                  fields: [
-                    {
-                      type: 'row',
-                      fields: [
-                        {
-                          name: 'days',
-                          type: 'select',
-                          hasMany: true,
-                          required: true,
-                          label: t('Days', '星期'),
-                          options: DAYS.map((d) => ({ value: d, label: t(...dayLabels[d]) })),
-                        },
-                        { name: 'opens', type: 'text', required: true, label: t('Opens (HH:MM)', '开门（HH:MM）'), validate: hhmm },
-                        { name: 'closes', type: 'text', required: true, label: t('Closes (HH:MM)', '关门（HH:MM）'), validate: hhmm },
-                      ],
-                    },
-                  ],
-                },
-              ],
-            },
+            businessField(),
           ],
         },
         {
