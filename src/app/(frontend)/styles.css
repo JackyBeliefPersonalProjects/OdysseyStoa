@@ -725,3 +725,46 @@ table.hours td {
   border-radius: var(--radius, 8px);
   background: color-mix(in srgb, var(--accent, #333) 10%, transparent);
 }
+
+/* Auto-scrolling lists (headline area) */
+.autoscroll-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+.autoscroll-dot {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: var(--border);
+  cursor: pointer;
+  transition:
+    width 0.3s ease,
+    background 0.3s ease;
+}
+.autoscroll-dot[aria-current] {
+  width: 22px;
+  background: var(--accent);
+}
+.autoscroll-toggle {
+  margin-left: auto;
+  padding: 2px 8px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.autoscroll-toggle:hover {
+  color: var(--fg, inherit);
+}
+.spotlight-track {
+  scrollbar-width: none;
+}
+.spotlight-track::-webkit-scrollbar {
+  display: none;
+}

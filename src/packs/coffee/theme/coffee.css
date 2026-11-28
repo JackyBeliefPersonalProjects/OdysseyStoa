@@ -310,6 +310,41 @@
 .rst-spot-rest .rst-spot-media img {
   aspect-ratio: 1;
 }
+/* Many side picks: the column keeps the feature's height and scrolls through them by itself. */
+.rst-spot-rest-scroll {
+  position: relative;
+  min-height: 320px;
+}
+.rst-spot-scroller {
+  position: absolute;
+  inset: 0 0 36px;
+  display: grid;
+  grid-auto-rows: max-content;
+  gap: 24px;
+  align-content: start;
+  overflow-y: auto;
+  scroll-snap-type: y mandatory;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  mask-image: linear-gradient(to bottom, #000 82%, transparent);
+}
+.rst-spot-scroller::-webkit-scrollbar {
+  display: none;
+}
+.rst-spot-scroller > * {
+  scroll-snap-align: start;
+  min-height: max-content;
+}
+.rst-spot-scroller .rst-spot-media img {
+  height: auto;
+}
+.rst-spot-rest-scroll .autoscroll-controls {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  margin: 0;
+}
 .rst-countdown {
   margin: 2px 0;
   padding: 4px 12px;
@@ -407,6 +442,25 @@
   }
   .rst-spot-layout {
     grid-template-columns: 1fr;
+  }
+  .rst-spot-rest-scroll {
+    position: static;
+    min-height: 0;
+  }
+  .rst-spot-scroller {
+    position: static;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: min(88%, 460px);
+    gap: 16px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    mask-image: none;
+  }
+  .rst-spot-rest-scroll .autoscroll-controls {
+    position: static;
+    margin-top: 12px;
   }
   .rst-footer-grid {
     grid-template-columns: 1fr;
