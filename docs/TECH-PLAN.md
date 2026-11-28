@@ -1,0 +1,152 @@
+# OdysseyStoa 技术方案
+
+> 状态：**草案 v0.1**（2026-11-28）。对应仓库中的脚手架代码。
+
+## 1. 结论：基于 Payload 3 起步（提议），不完全自研
+
+| | Payload 3 起步 | 完全自研 |
+| --- | --- | --- |
+| 后台 UI、权限、草稿/版本、媒体处理 | 现成 | 需从零做，估计 3～6 个月 |
+| SQLite / Postgres | 官方适配器 + 迁移 | 自选 ORM，自写迁移 |
+| 与 Next.js 关系 | Payload 3 本身就是 Next.js 应用，前后台同一进程、同一镜像 | 自定 |
+| 扩展 | Payload 插件 + 本项目的扩展层 | 完全自定，但都要自己写 |
+| 风险 | 跟随 Payload 版本升级；后台风格受其约束 | 进度和质量风险大 |
+
+Payload 是 MIT 协议，与本项目任一候选协议兼容。核心业务逻辑（自定义字段注册表、校验、主题、扩展组合）放在 `src/` 下与 Payload 解耦的模块里，将来即使要换底座，这部分也能复用。
+
+## 2. 技术栈
+
+- **Next.js 16**（App Router，`output: 'standalone'`）
+- **Payload 3.94**（后台、REST/GraphQL API、Local API）
+- **数据库**：SQLite（libSQL，默认）/ Postgres 16（`DATABASE_URL` 以 `postgres://` 开头时自动切换）
+- **富文本**：Lexical
+- **图片**：sharp，自动生成 thumbnail / card / hero 三档尺寸
+- **邮件**：nodemailer（配置了 `SMTP_HOST` 才启用，否则打印到日志）
+- **SEO**：`@payloadcms/plugin-seo` + Next.js Metadata API + `sitemap.ts` / `robots.ts`
+- **后台语言**：英文、简体中文
+- **包管理**：pnpm；Node 22+
+- **测试**：Vitest（纯逻辑单测）
+
+## 3. 目录结构
+
+```
+src/
+  payload.config.ts        # Payload 配置入口：把核心 + 扩展组合起来
+  odyssey.ts               # composeOdyssey()：合并内置功能与扩展
+  access/                  # 访问控制（管理员 / 编辑 / 公开已发布）
+  collections/             # Listings, ListingTypes, Categories, Pages, Inquiries, Media, Users
+  globals/Site.ts          # 站点设置（MVP 单站点，用 Global）
+  blocks/                  # 页面区块定义（Hero, Content, ListingGrid, CTA, ContactForm）
+  listing-fields/          # 自定义字段：类型定义、内置类型、注册表、校验（与 Payload 无关，可单测）
+  extensions/              # 扩展入口：index.ts（启用列表）、types.ts、example.ts、frontend.tsx
+  themes/                  # 主题清单（manifest.ts）、主题解析（index.tsx）、共享组件
+  components/              # 前台通用组件：区块渲染、条目网格、询盘表单、富文本
+  lib/                     # 数据库适配器选择、邮件、通知、Payload 客户端、展示格式化
+  migrations/sqlite|postgres/   # 两种数据库各自的迁移
+  app/(frontend)/          # 前台路由：/ /[slug] /listings /listings/[slug]，询盘 server action
+  app/(payload)/           # Payload 后台与 API（自动生成，不要手改）
+docs/                      # PRD、技术方案、扩展指南
+scripts/install.sh         # 一键安装
+```
+
+## 4. 数据模型
+
+### 4.1 自定义字段：「定义存类型，值存 JSON」
+
+- `ListingType.fields`：数组，每项 `{ name, label, type, required, filterable, showInCard, unit, helpText, options[] }`。
+- `Listing.attributes`：JSON 列，键为字段 `name`。
+- 校验：`Listing.attributes` 字段的 `validate` 读取所属 ListingType 的字段定义，用 `validateListingData()` 逐个校验；`beforeChange` 钩子再写入清洗后的值（如 `"3"` → `3`，去掉未定义的键）。草稿保存时 Payload 默认跳过校验。
+- 查询：Payload 支持 JSON 路径查询，如 `where: { 'attributes.style': { equals: 'modern' } }`。数字、文本、单选、是/否在 SQLite 和 Postgres 上都已实测通过。多选（数组）在 Payload 3.94 中两种数据库要用不同操作符（SQLite 用 `contains`，Postgres 用 `equals`，Postgres 的 `contains` 目前会生成错误的 jsonpath），已封装在 `src/lib/attribute-query.ts`。
+- 命名：JSON 列叫 `attributes` 而不是 `data`，因为 Payload 的 Postgres 查询里关联子查询也有个 `data` 别名，同名会报「column reference is ambiguous」。
+- **为什么不动态建表/建集合**：Payload 的集合在启动时确定，运行时改 schema 需要重启和迁移，不适合商家在后台随手改字段。JSON 方案零迁移，代价是复杂数值范围查询和索引较弱，条目量在万级以内不是问题。将来若需要，可以对热门字段加生成列/表达式索引。
+
+### 4.2 集合一览
+
+| slug | 说明 | 公开读取 | 写入 |
+| --- | --- | --- | --- |
+| `listings` | 条目，草稿/版本 | 仅已发布 | 登录用户 |
+| `listing-types` | 条目类型 + 字段定义 | 是 | 管理员 |
+| `categories` | 分类（可嵌套） | 是 | 登录用户 |
+| `pages` | 区块页面，草稿/版本 | 仅已发布 | 登录用户 |
+| `inquiries` | 询盘 | 否 | 仅通过前台 server action（服务端 overrideAccess）或登录用户 |
+| `media` | 图片 | 是 | 登录用户 |
+| `users` | 管理员 / 编辑 | 自己 | 管理员 |
+| global `site` | 站点设置 | 是 | 管理员 |
+
+### 4.3 为什么 Site 先做成 Global
+
+MVP 是单站点，Global 最简单（后台一个设置页）。将来做多站点时，用官方 `@payloadcms/plugin-multi-tenant`：新建 `sites` 集合承接这些字段，其他集合加 `site` 关联，前台按域名解析站点。届时写一个迁移把 Global 数据搬过去即可。
+
+## 5. 扩展机制（为后续个性化需求预留）
+
+所有个性化需求优先通过**扩展**实现，不改核心文件，方便以后升级合并上游。
+
+```ts
+// src/extensions/types.ts
+interface OdysseyExtension {
+  name: string
+  listingFieldTypes?: ListingFieldType[]  // 新字段类型（自动出现在类型下拉框）
+  blocks?: Block[]                         // 新页面区块
+  collections?: CollectionConfig[]         // 新集合（如 Testimonials）
+  globals?: GlobalConfig[]
+  themes?: ThemeManifest[]                 // 新主题（元数据）
+  plugins?: Plugin[]                       // 任意 Payload 插件
+}
+```
+
+- 启用：在 `src/extensions/index.ts` 的数组里加一项。
+- 前台渲染：扩展区块的组件、扩展主题的组件注册在 `src/extensions/frontend.tsx`。
+- 冲突检查：重复的扩展名、区块 slug、主题 id 会在启动时直接报错。
+- 字段类型可覆盖内置类型（后注册者生效）。
+- 主题 = CSS 变量（`className`）+ 可选的组件覆盖（Header / Footer / ListingCard）。
+
+详见 [EXTENDING.md](./EXTENDING.md)。
+
+## 6. 部署
+
+### 6.1 Docker 一键安装
+
+```bash
+git clone https://github.com/JackyBeliefPersonalProjects/OdysseyStoa.git
+cd OdysseyStoa
+./scripts/install.sh              # SQLite
+./scripts/install.sh --postgres   # Postgres
+```
+
+- 镜像：Next.js standalone 输出，`node:22-bookworm-slim`，非 root 运行。
+- 数据卷：`/app/data`（SQLite 文件）、`/app/media`（上传文件）、Postgres 另有 `odysseystoa-pg`。
+- **迁移自动执行**：生产环境启动时 Payload 运行 `prodMigrations`（见 `src/lib/db.ts`），升级只需 `git pull && docker compose up -d --build`。
+- 安装脚本会生成随机 `PAYLOAD_SECRET`。
+- HTTPS：放在 Caddy / Nginx / Cloudflare 后面（后续可在 compose 里加一个可选的 Caddy 服务）。
+
+### 6.2 开发流程
+
+```bash
+pnpm install
+cp .env.example .env
+pnpm dev                 # 开发时 Payload 自动 push schema，不需要迁移
+```
+
+改了集合/字段后，发版前为**两种数据库**各生成一次迁移：
+
+```bash
+pnpm migrate:create <name>                                  # SQLite
+DATABASE_URL=postgres://... pnpm migrate:create <name>      # Postgres
+pnpm generate:types
+```
+
+## 7. 安全与质量
+
+- 询盘 REST 接口不对公众开放，只能经前台 server action 提交；蜜罐 + 最短填写时间过滤机器人。后续加 Turnstile 和频率限制。
+- 草稿只对登录用户可见；前台所有查询 `overrideAccess: false`。
+- 第一个注册的用户自动成为管理员，之后只有管理员能建账号、改角色。
+- 生产环境缺少 `PAYLOAD_SECRET` 直接启动失败。
+- 询盘邮件失败不会影响入库（`notifyNewInquiry` 吞掉异常并记录日志）。
+
+## 8. 已知限制与下一步
+
+1. `Listing.attributes` 目前在后台是 JSON 输入框。下一步做一个自定义字段组件，根据所选类型渲染成表单（Payload 支持自定义字段组件）。
+2. 前台文案目前是英文硬编码，前台多语言放在 v0.3。
+3. 草稿预览（Live Preview）尚未接入。
+4. 尚未发布预构建镜像；计划用 GitHub Actions 推送到 GHCR，届时安装不需要本地构建。
+5. 还没有 CI；建议加 typecheck + lint + test + docker build。

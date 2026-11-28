@@ -1,0 +1,112 @@
+import type { ListingFieldType, ValidationResult } from './types'
+
+const ok = (value: unknown): ValidationResult => ({ ok: true, value })
+const fail = (error: string): ValidationResult => ({ ok: false, error })
+
+const optionValues = (def: { options?: { value: string }[] | null }) =>
+  new Set((def.options ?? []).map((o) => o.value))
+
+const optionLabel = (def: { options?: { label: string; value: string }[] | null }, v: string) =>
+  def.options?.find((o) => o.value === v)?.label ?? v
+
+export const builtinListingFieldTypes: ListingFieldType[] = [
+  {
+    type: 'text',
+    label: { en: 'Short text', zh: '单行文本' },
+    filterMode: 'equals',
+    parse: (raw) => (typeof raw === 'string' ? ok(raw.trim()) : fail('must be text')),
+    format: (v) => String(v ?? ''),
+  },
+  {
+    type: 'textarea',
+    label: { en: 'Long text', zh: '多行文本' },
+    filterMode: 'none',
+    parse: (raw) => (typeof raw === 'string' ? ok(raw) : fail('must be text')),
+    format: (v) => String(v ?? ''),
+  },
+  {
+    type: 'number',
+    label: { en: 'Number', zh: '数字' },
+    filterMode: 'equals',
+    parse: (raw) => {
+      const n = typeof raw === 'number' ? raw : typeof raw === 'string' ? Number(raw) : NaN
+      return Number.isFinite(n) ? ok(n) : fail('must be a number')
+    },
+    format: (v, def) => (def.unit ? `${v} ${def.unit}` : String(v)),
+  },
+  {
+    type: 'boolean',
+    label: { en: 'Yes / No', zh: '是 / 否' },
+    filterMode: 'equals',
+    parse: (raw) => {
+      if (typeof raw === 'boolean') return ok(raw)
+      if (raw === 'true' || raw === 'false') return ok(raw === 'true')
+      return fail('must be true or false')
+    },
+    format: (v) => (v ? 'Yes' : 'No'),
+  },
+  {
+    type: 'select',
+    label: { en: 'Single choice', zh: '单选' },
+    hasOptions: true,
+    filterMode: 'equals',
+    parse: (raw, def) =>
+      typeof raw === 'string' && optionValues(def).has(raw)
+        ? ok(raw)
+        : fail('must be one of the defined options'),
+    format: (v, def) => optionLabel(def, String(v)),
+  },
+  {
+    type: 'multiSelect',
+    label: { en: 'Multiple choice', zh: '多选' },
+    hasOptions: true,
+    filterMode: 'contains',
+    parse: (raw, def) => {
+      const allowed = optionValues(def)
+      if (!Array.isArray(raw) || !raw.every((x) => typeof x === 'string' && allowed.has(x))) {
+        return fail('must be a list of the defined options')
+      }
+      return ok(Array.from(new Set(raw)))
+    },
+    format: (v, def) =>
+      Array.isArray(v) ? v.map((x) => optionLabel(def, String(x))).join(', ') : '',
+  },
+  {
+    type: 'url',
+    label: { en: 'Link', zh: '链接' },
+    filterMode: 'none',
+    parse: (raw) => {
+      if (typeof raw !== 'string') return fail('must be a URL')
+      try {
+        const u = new URL(raw)
+        return u.protocol === 'http:' || u.protocol === 'https:' ? ok(u.toString()) : fail('must be an http(s) URL')
+      } catch {
+        return fail('must be a URL')
+      }
+    },
+    format: (v) => String(v ?? ''),
+  },
+  {
+    type: 'email',
+    label: { en: 'Email', zh: '邮箱' },
+    filterMode: 'none',
+    parse: (raw) =>
+      typeof raw === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(raw.trim())
+        ? ok(raw.trim())
+        : fail('must be an email address'),
+    format: (v) => String(v ?? ''),
+  },
+  {
+    type: 'date',
+    label: { en: 'Date', zh: '日期' },
+    filterMode: 'none',
+    parse: (raw) => {
+      if (typeof raw !== 'string' || Number.isNaN(Date.parse(raw))) return fail('must be a date (YYYY-MM-DD)')
+      return ok(raw)
+    },
+    format: (v) => {
+      const d = new Date(String(v))
+      return Number.isNaN(d.getTime()) ? String(v) : d.toLocaleDateString('en-US', { dateStyle: 'medium' })
+    },
+  },
+]

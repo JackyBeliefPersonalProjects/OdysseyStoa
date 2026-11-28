@@ -1,0 +1,22 @@
+# One-click: ./scripts/install.sh   (or: cp .env.example .env && docker compose up -d --build)
+# Postgres instead of SQLite: ./scripts/install.sh --postgres
+
+services:
+  app:
+    build: .
+    image: odysseystoa:local
+    restart: unless-stopped
+    ports:
+      - '${PORT:-3000}:3000'
+    env_file: .env
+    environment:
+      PORT: 3000 # container port; the host port comes from PORT in .env
+      DATABASE_URL: ${DATABASE_URL:-file:/app/data/odysseystoa.db}
+      MEDIA_DIR: /app/media
+    volumes:
+      - odysseystoa-data:/app/data
+      - odysseystoa-media:/app/media
+
+volumes:
+  odysseystoa-data:
+  odysseystoa-media:

@@ -1,0 +1,27 @@
+# Overlay: docker compose -f docker-compose.yml -f docker-compose.postgres.yml up -d --build
+
+services:
+  app:
+    environment:
+      DATABASE_URL: postgres://odysseystoa:${POSTGRES_PASSWORD:-odysseystoa}@db:5432/odysseystoa
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: odysseystoa
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-odysseystoa}
+      POSTGRES_DB: odysseystoa
+    volumes:
+      - odysseystoa-pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U odysseystoa']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  odysseystoa-pg:
