@@ -38,7 +38,10 @@ export const createListingTypes = (registry: ListingFieldRegistry): CollectionCo
         type: 'array',
         label: t('Custom fields', '自定义字段'),
         labels: { singular: t('Field', '字段'), plural: t('Fields', '字段') },
-        admin: { initCollapsed: true },
+        admin: {
+          initCollapsed: true,
+          components: { RowLabel: '@/components/admin/FieldRowLabel#FieldRowLabel' },
+        },
         validate: (rows: unknown) => {
           if (!Array.isArray(rows)) return true
           const names = rows.map((r) => (r as { name?: string }).name)
