@@ -16,7 +16,7 @@ export const createPages = (blocks: Block[]): CollectionConfig => ({
   versions: { drafts: true },
   access: { read: publishedOrLoggedIn, create: isLoggedIn, update: isLoggedIn, delete: isLoggedIn },
   fields: [
-    { name: 'title', type: 'text', required: true, label: t('Title', '标题') },
+    { name: 'title', type: 'text', required: true, localized: true, label: t('Title', '标题') },
     slugField(),
     { name: 'layout', type: 'blocks', blocks, label: t('Sections', '页面区块') },
   ],

@@ -14,6 +14,8 @@ export const builtinListingFieldTypes: ListingFieldType[] = [
     type: 'text',
     label: { en: 'Short text', zh: '单行文本' },
     filterMode: 'equals',
+    translatable: true,
+    input: 'text',
     parse: (raw) => (typeof raw === 'string' ? ok(raw.trim()) : fail('must be text')),
     format: (v) => String(v ?? ''),
   },
@@ -21,6 +23,8 @@ export const builtinListingFieldTypes: ListingFieldType[] = [
     type: 'textarea',
     label: { en: 'Long text', zh: '多行文本' },
     filterMode: 'none',
+    translatable: true,
+    input: 'textarea',
     parse: (raw) => (typeof raw === 'string' ? ok(raw) : fail('must be text')),
     format: (v) => String(v ?? ''),
   },
@@ -28,27 +32,33 @@ export const builtinListingFieldTypes: ListingFieldType[] = [
     type: 'number',
     label: { en: 'Number', zh: '数字' },
     filterMode: 'equals',
+    input: 'number',
     parse: (raw) => {
       const n = typeof raw === 'number' ? raw : typeof raw === 'string' ? Number(raw) : NaN
       return Number.isFinite(n) ? ok(n) : fail('must be a number')
     },
-    format: (v, def) => (def.unit ? `${v} ${def.unit}` : String(v)),
+    format: (v, def, ctx) => {
+      const n = ctx ? new Intl.NumberFormat(ctx.intl).format(Number(v)) : String(v)
+      return def.unit ? `${n} ${def.unit}` : n
+    },
   },
   {
     type: 'boolean',
     label: { en: 'Yes / No', zh: '是 / 否' },
     filterMode: 'equals',
+    input: 'checkbox',
     parse: (raw) => {
       if (typeof raw === 'boolean') return ok(raw)
       if (raw === 'true' || raw === 'false') return ok(raw === 'true')
       return fail('must be true or false')
     },
-    format: (v) => (v ? 'Yes' : 'No'),
+    format: (v, _def, ctx) => (ctx ? ctx.t(v ? 'common.yes' : 'common.no') : v ? 'Yes' : 'No'),
   },
   {
     type: 'select',
     label: { en: 'Single choice', zh: '单选' },
     hasOptions: true,
+    input: 'select',
     filterMode: 'equals',
     parse: (raw, def) =>
       typeof raw === 'string' && optionValues(def).has(raw)
@@ -60,6 +70,7 @@ export const builtinListingFieldTypes: ListingFieldType[] = [
     type: 'multiSelect',
     label: { en: 'Multiple choice', zh: '多选' },
     hasOptions: true,
+    input: 'multiSelect',
     filterMode: 'contains',
     parse: (raw, def) => {
       const allowed = optionValues(def)
@@ -75,6 +86,7 @@ export const builtinListingFieldTypes: ListingFieldType[] = [
     type: 'url',
     label: { en: 'Link', zh: '链接' },
     filterMode: 'none',
+    input: 'url',
     parse: (raw) => {
       if (typeof raw !== 'string') return fail('must be a URL')
       try {
@@ -90,6 +102,7 @@ export const builtinListingFieldTypes: ListingFieldType[] = [
     type: 'email',
     label: { en: 'Email', zh: '邮箱' },
     filterMode: 'none',
+    input: 'email',
     parse: (raw) =>
       typeof raw === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(raw.trim())
         ? ok(raw.trim())
@@ -100,13 +113,16 @@ export const builtinListingFieldTypes: ListingFieldType[] = [
     type: 'date',
     label: { en: 'Date', zh: '日期' },
     filterMode: 'none',
+    input: 'date',
     parse: (raw) => {
       if (typeof raw !== 'string' || Number.isNaN(Date.parse(raw))) return fail('must be a date (YYYY-MM-DD)')
       return ok(raw)
     },
-    format: (v) => {
+    format: (v, _def, ctx) => {
       const d = new Date(String(v))
-      return Number.isNaN(d.getTime()) ? String(v) : d.toLocaleDateString('en-US', { dateStyle: 'medium' })
+      return Number.isNaN(d.getTime())
+        ? String(v)
+        : d.toLocaleDateString(ctx?.intl ?? 'en-US', { dateStyle: 'medium', timeZone: 'UTC' })
     },
   },
 ]

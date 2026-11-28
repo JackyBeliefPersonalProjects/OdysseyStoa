@@ -71,6 +71,7 @@ export interface Config {
     'listing-types': ListingType;
     categories: Category;
     pages: Page;
+    spotlights: Spotlight;
     inquiries: Inquiry;
     media: Media;
     users: User;
@@ -85,6 +86,7 @@ export interface Config {
     'listing-types': ListingTypesSelect<false> | ListingTypesSelect<true>;
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
     pages: PagesSelect<false> | PagesSelect<true>;
+    spotlights: SpotlightsSelect<false> | SpotlightsSelect<true>;
     inquiries: InquiriesSelect<false> | InquiriesSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
@@ -96,14 +98,19 @@ export interface Config {
   db: {
     defaultIDType: number;
   };
-  fallbackLocale: null;
+  fallbackLocale:
+    | ('false' | 'none' | 'null')
+    | false
+    | null
+    | ('en' | 'zh-Hant' | 'zh-Hans' | 'es' | 'ko' | 'ru')
+    | ('en' | 'zh-Hant' | 'zh-Hans' | 'es' | 'ko' | 'ru')[];
   globals: {
     site: Site;
   };
   globalsSelect: {
     site: SiteSelect<false> | SiteSelect<true>;
   };
-  locale: null;
+  locale: 'en' | 'zh-Hant' | 'zh-Hans' | 'es' | 'ko' | 'ru';
   widgets: {
     collections: CollectionsWidget;
   };
@@ -163,10 +170,16 @@ export interface Listing {
     };
     [k: string]: unknown;
   } | null;
-  /**
-   * Values for the fields defined on the listing type, e.g. {"bedrooms": 3}. A form editor will replace this box.
-   */
   attributes?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  localizedAttributes?:
     | {
         [k: string]: unknown;
       }
@@ -219,6 +232,7 @@ export interface ListingType {
         required?: boolean | null;
         filterable?: boolean | null;
         showInCard?: boolean | null;
+        translatable?: boolean | null;
         unit?: string | null;
         helpText?: string | null;
         options?:
@@ -323,6 +337,15 @@ export interface Page {
             blockType: 'hero';
           }
         | {
+            heading?: string | null;
+            variant?: ('theme' | 'carousel' | 'cards' | 'banner') | null;
+            limit?: number | null;
+            fillWithFeatured?: boolean | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'spotlight';
+          }
+        | {
             body: {
               root: {
                 type: string;
@@ -368,6 +391,13 @@ export interface Page {
             blockName?: string | null;
             blockType: 'contactForm';
           }
+        | {
+            heading?: string | null;
+            intro?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'contactButtons';
+          }
       )[]
     | null;
   meta?: {
@@ -383,6 +413,35 @@ export interface Page {
   _status?: ('draft' | 'published') | null;
 }
 /**
+ * What appears in the headline area. Lower order shows first; leave dates empty to show it all the time.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "spotlights".
+ */
+export interface Spotlight {
+  id: number;
+  /**
+   * Leave empty to use the listing or heading.
+   */
+  internalName?: string | null;
+  /**
+   * Show a listing, or fill in the fields below instead.
+   */
+  listing?: (number | null) | Listing;
+  badge?: string | null;
+  heading?: string | null;
+  text?: string | null;
+  image?: (number | null) | Media;
+  linkLabel?: string | null;
+  linkHref?: string | null;
+  active?: boolean | null;
+  order?: number | null;
+  startsAt?: string | null;
+  endsAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "inquiries".
  */
@@ -394,6 +453,7 @@ export interface Inquiry {
   message: string;
   listing?: (number | null) | Listing;
   sourceUrl?: string | null;
+  locale?: string | null;
   status?: ('new' | 'replied' | 'closed' | 'spam') | null;
   notes?: string | null;
   updatedAt: string;
@@ -468,6 +528,10 @@ export interface PayloadLockedDocument {
         value: number | Page;
       } | null)
     | ({
+        relationTo: 'spotlights';
+        value: number | Spotlight;
+      } | null)
+    | ({
         relationTo: 'inquiries';
         value: number | Inquiry;
       } | null)
@@ -536,6 +600,7 @@ export interface ListingsSelect<T extends boolean = true> {
   gallery?: T;
   description?: T;
   attributes?: T;
+  localizedAttributes?: T;
   contactOverride?:
     | T
     | {
@@ -570,6 +635,7 @@ export interface ListingTypesSelect<T extends boolean = true> {
         required?: T;
         filterable?: T;
         showInCard?: T;
+        translatable?: T;
         unit?: T;
         helpText?: T;
         options?:
@@ -619,6 +685,16 @@ export interface PagesSelect<T extends boolean = true> {
               id?: T;
               blockName?: T;
             };
+        spotlight?:
+          | T
+          | {
+              heading?: T;
+              variant?: T;
+              limit?: T;
+              fillWithFeatured?: T;
+              id?: T;
+              blockName?: T;
+            };
         content?:
           | T
           | {
@@ -655,6 +731,14 @@ export interface PagesSelect<T extends boolean = true> {
               id?: T;
               blockName?: T;
             };
+        contactButtons?:
+          | T
+          | {
+              heading?: T;
+              intro?: T;
+              id?: T;
+              blockName?: T;
+            };
       };
   meta?:
     | T
@@ -669,6 +753,26 @@ export interface PagesSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "spotlights_select".
+ */
+export interface SpotlightsSelect<T extends boolean = true> {
+  internalName?: T;
+  listing?: T;
+  badge?: T;
+  heading?: T;
+  text?: T;
+  image?: T;
+  linkLabel?: T;
+  linkHref?: T;
+  active?: T;
+  order?: T;
+  startsAt?: T;
+  endsAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "inquiries_select".
  */
 export interface InquiriesSelect<T extends boolean = true> {
@@ -678,6 +782,7 @@ export interface InquiriesSelect<T extends boolean = true> {
   message?: T;
   listing?: T;
   sourceUrl?: T;
+  locale?: T;
   status?: T;
   notes?: T;
   updatedAt?: T;
@@ -813,6 +918,7 @@ export interface Site {
    * Used for sitemap and social cards. Falls back to PUBLIC_URL.
    */
   siteUrl?: string | null;
+  languages?: ('zh-Hant' | 'zh-Hans' | 'es' | 'ko' | 'ru')[] | null;
   theme: 'classic' | 'midnight';
   /**
    * Hex value, e.g. #1f4d3a
@@ -829,10 +935,32 @@ export interface Site {
   email?: string | null;
   phone?: string | null;
   address?: string | null;
-  social?:
+  /**
+   * Shown as one-tap buttons. WhatsApp: phone number with country code. Telegram: username. WeChat: your WeChat ID, plus a QR code image.
+   */
+  contactChannels?:
     | {
-        platform: 'instagram' | 'facebook' | 'x' | 'linkedin' | 'youtube' | 'tiktok' | 'pinterest' | 'whatsapp';
-        url: string;
+        type:
+          | 'whatsapp'
+          | 'telegram'
+          | 'wechat'
+          | 'line'
+          | 'kakaotalk'
+          | 'phone'
+          | 'sms'
+          | 'email'
+          | 'instagram'
+          | 'facebook'
+          | 'tiktok'
+          | 'xiaohongshu'
+          | 'youtube'
+          | 'x'
+          | 'maps'
+          | 'website';
+        value: string;
+        label?: string | null;
+        qrCode?: (number | null) | Media;
+        placements?: ('header' | 'footer' | 'listing')[] | null;
         id?: string | null;
       }[]
     | null;
@@ -840,6 +968,28 @@ export interface Site {
    * Comma-separated emails. Requires SMTP settings.
    */
   inquiryRecipients?: string | null;
+  business?: {
+    streetAddress?: string | null;
+    locality?: string | null;
+    region?: string | null;
+    postalCode?: string | null;
+    country?: string | null;
+    latitude?: number | null;
+    longitude?: number | null;
+    priceRange?: string | null;
+    /**
+     * e.g. Queens, Brooklyn, Manhattan
+     */
+    serviceArea?: string | null;
+    openingHours?:
+      | {
+          days: ('Mo' | 'Tu' | 'We' | 'Th' | 'Fr' | 'Sa' | 'Su')[];
+          opens: string;
+          closes: string;
+          id?: string | null;
+        }[]
+      | null;
+  };
   metaTitle?: string | null;
   metaDescription?: string | null;
   ogImage?: (number | null) | Media;
@@ -855,6 +1005,7 @@ export interface SiteSelect<T extends boolean = true> {
   tagline?: T;
   logo?: T;
   siteUrl?: T;
+  languages?: T;
   theme?: T;
   accentColor?: T;
   navigation?:
@@ -868,14 +1019,38 @@ export interface SiteSelect<T extends boolean = true> {
   email?: T;
   phone?: T;
   address?: T;
-  social?:
+  contactChannels?:
     | T
     | {
-        platform?: T;
-        url?: T;
+        type?: T;
+        value?: T;
+        label?: T;
+        qrCode?: T;
+        placements?: T;
         id?: T;
       };
   inquiryRecipients?: T;
+  business?:
+    | T
+    | {
+        streetAddress?: T;
+        locality?: T;
+        region?: T;
+        postalCode?: T;
+        country?: T;
+        latitude?: T;
+        longitude?: T;
+        priceRange?: T;
+        serviceArea?: T;
+        openingHours?:
+          | T
+          | {
+              days?: T;
+              opens?: T;
+              closes?: T;
+              id?: T;
+            };
+      };
   metaTitle?: T;
   metaDescription?: T;
   ogImage?: T;

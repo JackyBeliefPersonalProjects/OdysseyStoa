@@ -29,6 +29,12 @@ export const Inquiries: CollectionConfig = {
     { name: 'listing', type: 'relationship', relationTo: 'listings', label: t('About listing', '咨询的条目') },
     { name: 'sourceUrl', type: 'text', label: t('Sent from page', '来源页面'), admin: { readOnly: true } },
     {
+      name: 'locale',
+      type: 'text',
+      label: t('Visitor language', '访客语言'),
+      admin: { readOnly: true, position: 'sidebar' },
+    },
+    {
       name: 'status',
       type: 'select',
       defaultValue: 'new',
@@ -45,8 +51,9 @@ export const Inquiries: CollectionConfig = {
   ],
   hooks: {
     afterChange: [
-      ({ doc, operation, req }) => {
-        if (operation === 'create') void notifyNewInquiry(req.payload, doc)
+      ({ doc, operation, req, context }) => {
+        // Imported inquiries are old ones: don't email about them again.
+        if (operation === 'create' && !context?.odysseyImport) void notifyNewInquiry(req.payload, doc)
         return doc
       },
     ],

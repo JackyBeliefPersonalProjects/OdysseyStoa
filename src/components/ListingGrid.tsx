@@ -1,29 +1,15 @@
-import type { Where } from 'payload'
-import { getPayloadClient } from '@/lib/payload'
+import type { PageContext } from '@/i18n/server'
 import { listingTypeOf } from '@/lib/listing-display'
-import { resolveTheme } from '@/themes'
 import type { Listing } from '@/payload-types'
+import { resolveTheme } from '@/themes'
 
-export async function fetchListings(where: Where, limit = 12, page = 1) {
-  const payload = await getPayloadClient()
-  return payload.find({
-    collection: 'listings',
-    where: { and: [{ _status: { equals: 'published' } }, where] },
-    limit,
-    page,
-    depth: 1,
-    sort: ['-featured', '-updatedAt'],
-    overrideAccess: false,
-  })
-}
-
-export function ListingCards({ listings, themeId }: { listings: Listing[]; themeId?: string | null }) {
-  const { ListingCard } = resolveTheme(themeId).components
-  if (!listings.length) return <p className="muted">Nothing to show yet.</p>
+export function ListingCards({ ctx, listings }: { ctx: PageContext; listings: Listing[] }) {
+  const { ListingCard } = resolveTheme(ctx.site.theme).components
+  if (!listings.length) return <p className="muted">{ctx.t('listings.empty')}</p>
   return (
     <div className="grid">
       {listings.map((l) => (
-        <ListingCard key={l.id} listing={l} listingType={listingTypeOf(l)} />
+        <ListingCard key={l.id} ctx={ctx} listing={l} listingType={listingTypeOf(l)} />
       ))}
     </div>
   )

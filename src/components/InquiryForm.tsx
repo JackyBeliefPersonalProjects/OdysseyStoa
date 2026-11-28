@@ -3,14 +3,26 @@
 import { useActionState, useState } from 'react'
 import { submitInquiry, type InquiryState } from '@/app/(frontend)/actions'
 
-export function InquiryForm({ listingId, heading = 'Send an inquiry' }: { listingId?: number; heading?: string | null }) {
+import type { InquiryLabels } from './inquiry-labels'
+
+export function InquiryForm({
+  listingId,
+  heading,
+  locale,
+  labels,
+}: {
+  listingId?: number
+  heading?: string | null
+  locale: string
+  labels: InquiryLabels
+}) {
   const [startedAt] = useState(() => Date.now())
   const [state, action, pending] = useActionState<InquiryState, FormData>(submitInquiry, { status: 'idle' })
 
   if (state.status === 'success') {
     return (
       <div className="notice success" role="status">
-        Thank you — your message has been sent. We will get back to you soon.
+        {labels.thanks}
       </div>
     )
   }
@@ -19,25 +31,26 @@ export function InquiryForm({ listingId, heading = 'Send an inquiry' }: { listin
     <form action={action} className="inquiry-form">
       {heading && <h2>{heading}</h2>}
       {listingId && <input type="hidden" name="listing" value={listingId} />}
+      <input type="hidden" name="locale" value={locale} />
       {/* Honeypot: real visitors never see or fill this. */}
       <input type="text" name="company_website" tabIndex={-1} autoComplete="off" className="hp" aria-hidden="true" />
       <input type="hidden" name="startedAt" value={startedAt} />
       <label>
-        Name
+        {labels.name}
         <input name="name" required maxLength={120} autoComplete="name" />
       </label>
       <label>
-        Email
+        {labels.email}
         <input name="email" type="email" required maxLength={200} autoComplete="email" />
       </label>
       <label>
         <span>
-          Phone <span className="muted">(optional)</span>
+          {labels.phone} <span className="muted">{labels.optional}</span>
         </span>
         <input name="phone" type="tel" maxLength={40} autoComplete="tel" />
       </label>
       <label>
-        Message
+        {labels.message}
         <textarea name="message" required rows={5} maxLength={5000} />
       </label>
       {state.status === 'error' && (
@@ -46,7 +59,7 @@ export function InquiryForm({ listingId, heading = 'Send an inquiry' }: { listin
         </p>
       )}
       <button type="submit" className="button" disabled={pending}>
-        {pending ? 'Sending…' : 'Send message'}
+        {pending ? labels.sending : labels.send}
       </button>
     </form>
   )

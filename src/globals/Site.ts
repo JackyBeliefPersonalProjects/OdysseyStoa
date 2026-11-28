@@ -1,14 +1,44 @@
 import type { GlobalConfig } from 'payload'
 import { anyone, isAdmin } from '@/access'
+import { DEFAULT_LOCALE, LOCALE_META, SUPPORTED_LOCALES } from '@/i18n/config'
+import { CONTACT_CHANNEL_TYPES, CONTACT_PLACEMENTS } from '@/lib/contact-channels'
 import { t } from '@/lib/i18n'
 import type { ThemeManifest } from '@/themes/manifest'
 
+const DAYS = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'] as const
+const dayLabels: Record<(typeof DAYS)[number], [string, string]> = {
+  Mo: ['Mon', '周一'],
+  Tu: ['Tue', '周二'],
+  We: ['Wed', '周三'],
+  Th: ['Thu', '周四'],
+  Fr: ['Fri', '周五'],
+  Sa: ['Sat', '周六'],
+  Su: ['Sun', '周日'],
+}
+
+const channelLabels: Record<(typeof CONTACT_CHANNEL_TYPES)[number], string> = {
+  whatsapp: 'WhatsApp',
+  telegram: 'Telegram',
+  wechat: 'WeChat 微信',
+  line: 'LINE',
+  kakaotalk: 'KakaoTalk',
+  phone: 'Phone 电话',
+  sms: 'SMS 短信',
+  email: 'Email 邮箱',
+  instagram: 'Instagram',
+  facebook: 'Facebook',
+  tiktok: 'TikTok',
+  xiaohongshu: 'Xiaohongshu 小红书',
+  youtube: 'YouTube',
+  x: 'X (Twitter)',
+  maps: 'Map / directions 地图导航',
+  website: 'Website 网站',
+}
+
 /**
- * Site-wide settings. MVP is single-site, so this is a Payload global.
- * Multi-site later: move these fields to a `sites` collection with @payloadcms/plugin-multi-tenant
- * (see docs/TECH-PLAN.md §6).
+ * Site-wide settings. One site per deployment ("one instance per client"), so this is a global.
  */
-export const createSite = (themes: ThemeManifest[]): GlobalConfig => ({
+export const createSite = (themes: ThemeManifest[], defaultTheme?: string): GlobalConfig => ({
   slug: 'site',
   label: t('Site settings', '站点设置'),
   admin: { group: t('Settings', '设置') },
@@ -20,8 +50,8 @@ export const createSite = (themes: ThemeManifest[]): GlobalConfig => ({
         {
           label: t('General', '基本信息'),
           fields: [
-            { name: 'name', type: 'text', required: true, defaultValue: 'My Business', label: t('Site name', '站点名称') },
-            { name: 'tagline', type: 'text', label: t('Tagline', '标语') },
+            { name: 'name', type: 'text', required: true, localized: true, defaultValue: 'My Business', label: t('Site name', '站点名称') },
+            { name: 'tagline', type: 'text', localized: true, label: t('Tagline', '标语') },
             { name: 'logo', type: 'upload', relationTo: 'media', label: t('Logo', 'Logo') },
             {
               name: 'siteUrl',
@@ -32,13 +62,30 @@ export const createSite = (themes: ThemeManifest[]): GlobalConfig => ({
           ],
         },
         {
+          label: t('Languages', '语言'),
+          description: t(
+            `The main language (${LOCALE_META[DEFAULT_LOCALE].label}) is set when the site is deployed (DEFAULT_LOCALE). Pick the other languages visitors can switch to.`,
+            `主语言（${LOCALE_META[DEFAULT_LOCALE].label}）在部署时设定（DEFAULT_LOCALE）。在这里选择访客还可以切换的其他语言。`,
+          ),
+          fields: [
+            {
+              // Not "locales": that name is reserved by Payload's localization tables.
+              name: 'languages',
+              type: 'select',
+              hasMany: true,
+              label: t('Other languages', '其他语言'),
+              options: SUPPORTED_LOCALES.filter((l) => l !== DEFAULT_LOCALE).map((l) => ({ label: LOCALE_META[l].label, value: l })),
+            },
+          ],
+        },
+        {
           label: t('Appearance', '外观'),
           fields: [
             {
               name: 'theme',
               type: 'select',
               required: true,
-              defaultValue: themes[0]?.id,
+              defaultValue: defaultTheme ?? themes[0]?.id,
               options: themes.map((th) => ({ label: th.label, value: th.id })),
               label: t('Theme', '主题'),
             },
@@ -57,13 +104,13 @@ export const createSite = (themes: ThemeManifest[]): GlobalConfig => ({
                 {
                   type: 'row',
                   fields: [
-                    { name: 'label', type: 'text', required: true, label: t('Label', '文字') },
+                    { name: 'label', type: 'text', required: true, localized: true, label: t('Label', '文字') },
                     { name: 'href', type: 'text', required: true, label: t('Link', '链接') },
                   ],
                 },
               ],
             },
-            { name: 'footerText', type: 'textarea', label: t('Footer text', '页脚文字') },
+            { name: 'footerText', type: 'textarea', localized: true, label: t('Footer text', '页脚文字') },
           ],
         },
         {
@@ -73,21 +120,48 @@ export const createSite = (themes: ThemeManifest[]): GlobalConfig => ({
             { name: 'phone', type: 'text', label: t('Phone', '电话') },
             { name: 'address', type: 'textarea', label: t('Address', '地址') },
             {
-              name: 'social',
+              name: 'contactChannels',
               type: 'array',
-              label: t('Social links', '社交媒体'),
+              label: t('Contact buttons', '联系按钮'),
+              labels: { singular: t('Channel', '渠道'), plural: t('Channels', '渠道') },
+              admin: {
+                description: t(
+                  'Shown as one-tap buttons. WhatsApp: phone number with country code. Telegram: username. WeChat: your WeChat ID, plus a QR code image.',
+                  '显示为一键联系按钮。WhatsApp 填带国家区号的手机号；Telegram 填用户名；微信填微信号，并上传二维码图片。',
+                ),
+              },
               fields: [
                 {
                   type: 'row',
                   fields: [
                     {
-                      name: 'platform',
+                      name: 'type',
                       type: 'select',
                       required: true,
-                      options: ['instagram', 'facebook', 'x', 'linkedin', 'youtube', 'tiktok', 'pinterest', 'whatsapp'],
+                      label: t('Channel', '渠道'),
+                      options: CONTACT_CHANNEL_TYPES.map((c) => ({ label: channelLabels[c], value: c })),
                     },
-                    { name: 'url', type: 'text', required: true },
+                    { name: 'value', type: 'text', required: true, label: t('Number, username or link', '号码、用户名或链接') },
                   ],
+                },
+                { name: 'label', type: 'text', localized: true, label: t('Button text (optional)', '按钮文字（可选）') },
+                {
+                  name: 'qrCode',
+                  type: 'upload',
+                  relationTo: 'media',
+                  label: t('QR code image', '二维码图片'),
+                  admin: { condition: (_, s) => ['wechat', 'line', 'kakaotalk', 'whatsapp'].includes(s?.type) },
+                },
+                {
+                  name: 'placements',
+                  type: 'select',
+                  hasMany: true,
+                  defaultValue: ['footer', 'listing'],
+                  label: t('Show in', '显示位置'),
+                  options: CONTACT_PLACEMENTS.map((p) => ({
+                    value: p,
+                    label: { header: t('Header', '页头'), footer: t('Footer', '页脚'), listing: t('Listing pages', '条目详情页') }[p],
+                  })),
                 },
               ],
             },
@@ -100,10 +174,77 @@ export const createSite = (themes: ThemeManifest[]): GlobalConfig => ({
           ],
         },
         {
+          label: t('Business info', '商家信息'),
+          description: t(
+            'Used for Google local results (structured data). Keep it identical to your Google Business Profile.',
+            '用于 Google 本地搜索（结构化数据），请与 Google 商家资料保持完全一致。',
+          ),
+          fields: [
+            {
+              name: 'business',
+              type: 'group',
+              label: false,
+              fields: [
+                {
+                  type: 'row',
+                  fields: [
+                    { name: 'streetAddress', type: 'text', label: t('Street address', '街道地址') },
+                    { name: 'locality', type: 'text', label: t('City / neighborhood', '城市/街区'), defaultValue: 'New York' },
+                  ],
+                },
+                {
+                  type: 'row',
+                  fields: [
+                    { name: 'region', type: 'text', label: t('State', '州'), defaultValue: 'NY' },
+                    { name: 'postalCode', type: 'text', label: t('ZIP code', '邮编') },
+                    { name: 'country', type: 'text', label: t('Country', '国家'), defaultValue: 'US' },
+                  ],
+                },
+                {
+                  type: 'row',
+                  fields: [
+                    { name: 'latitude', type: 'number', label: t('Latitude', '纬度') },
+                    { name: 'longitude', type: 'number', label: t('Longitude', '经度') },
+                    { name: 'priceRange', type: 'text', label: t('Price range, e.g. $$', '价位，例如 $$') },
+                  ],
+                },
+                {
+                  name: 'serviceArea',
+                  type: 'text',
+                  label: t('Service area (for home visits)', '服务区域（上门服务）'),
+                  admin: { description: t('e.g. Queens, Brooklyn, Manhattan', '例如 Queens, Brooklyn, Manhattan') },
+                },
+                {
+                  name: 'openingHours',
+                  type: 'array',
+                  label: t('Opening hours', '营业时间'),
+                  fields: [
+                    {
+                      type: 'row',
+                      fields: [
+                        {
+                          name: 'days',
+                          type: 'select',
+                          hasMany: true,
+                          required: true,
+                          label: t('Days', '星期'),
+                          options: DAYS.map((d) => ({ value: d, label: t(...dayLabels[d]) })),
+                        },
+                        { name: 'opens', type: 'text', required: true, label: t('Opens (HH:MM)', '开门（HH:MM）'), validate: hhmm },
+                        { name: 'closes', type: 'text', required: true, label: t('Closes (HH:MM)', '关门（HH:MM）'), validate: hhmm },
+                      ],
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+        {
           label: t('SEO', 'SEO'),
           fields: [
-            { name: 'metaTitle', type: 'text', label: t('Default title', '默认标题') },
-            { name: 'metaDescription', type: 'textarea', label: t('Default description', '默认描述') },
+            { name: 'metaTitle', type: 'text', localized: true, label: t('Default title', '默认标题') },
+            { name: 'metaDescription', type: 'textarea', localized: true, label: t('Default description', '默认描述') },
             { name: 'ogImage', type: 'upload', relationTo: 'media', label: t('Default social image', '默认分享图') },
           ],
         },
@@ -111,3 +252,7 @@ export const createSite = (themes: ThemeManifest[]): GlobalConfig => ({
     },
   ],
 })
+
+function hhmm(v: unknown) {
+  return typeof v === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(v) ? true : 'Use 24-hour HH:MM, e.g. 09:30'
+}
