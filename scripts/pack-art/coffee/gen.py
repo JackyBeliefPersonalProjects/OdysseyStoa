@@ -1,3 +1,4 @@
+# Shipped images are now photos; this illustration generator is kept only as a fallback.
 import json
 W,H=1200,900
 def wrap(bg,body,w=W,h=H,floor=True):

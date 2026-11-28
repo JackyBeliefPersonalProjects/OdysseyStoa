@@ -54,3 +54,6 @@ node_modules/
 !/data/.gitkeep
 *.db
 *.db-*
+
+# Raw coffee photo inputs
+/incoming-photos/

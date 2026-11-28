@@ -1,0 +1,25 @@
+# Coffee demo image credits
+
+- `beans-colombia.jpg` — AI-generated image made for this project with ChatGPT image generation on 2026-11-28; no third-party photos; released with this repository under its MIT licence.
+- `beans-decaf.jpg` — AI-generated image made for this project with ChatGPT image generation on 2026-11-28; no third-party photos; released with this repository under its MIT licence.
+- `beans-duo.jpg` — AI-generated image made for this project with ChatGPT image generation on 2026-11-28; no third-party photos; released with this repository under its MIT licence.
+- `beans-ethiopia.jpg` — AI-generated image made for this project with ChatGPT image generation on 2026-11-28; no third-party photos; released with this repository under its MIT licence.
+- `beans-harbour.jpg` — AI-generated image made for this project with ChatGPT image generation on 2026-11-28; no third-party photos; released with this repository under its MIT licence.
+- `beans-pacific.jpg` — AI-generated image made for this project with ChatGPT image generation on 2026-11-28; no third-party photos; released with this repository under its MIT licence.
+- `drink-cold-brew.jpg` — AI-generated image made for this project with ChatGPT image generation on 2026-11-28; no third-party photos; released with this repository under its MIT licence.
+- `drink-cortado.jpg` — AI-generated image made for this project with ChatGPT image generation on 2026-11-28; no third-party photos; released with this repository under its MIT licence.
+- `drink-london-fog.jpg` — AI-generated image made for this project with ChatGPT image generation on 2026-11-28; no third-party photos; released with this repository under its MIT licence.
+- `drink-oat-latte.jpg` — AI-generated image made for this project with ChatGPT image generation on 2026-11-28; no third-party photos; released with this repository under its MIT licence.
+- `drink-sesame-latte.jpg` — AI-generated image made for this project with ChatGPT image generation on 2026-11-28; no third-party photos; released with this repository under its MIT licence.
+- `drink-yuenyeung.jpg` — AI-generated image made for this project with ChatGPT image generation on 2026-11-28; no third-party photos; released with this repository under its MIT licence.
+- `food-nanaimo-bar.jpg` — AI-generated image made for this project with ChatGPT image generation on 2026-11-28; no third-party photos; released with this repository under its MIT licence.
+- `food-pineapple-bun.jpg` — AI-generated image made for this project with ChatGPT image generation on 2026-11-28; no third-party photos; released with this repository under its MIT licence.
+- `hero-counter.jpg` — AI-generated image made for this project with ChatGPT image generation on 2026-11-28; no third-party photos; released with this repository under its MIT licence.
+- `hero-hongkong.jpg` — AI-generated image made for this project with ChatGPT image generation on 2026-11-28; no third-party photos; released with this repository under its MIT licence.
+- `hero-vancouver.jpg` — AI-generated image made for this project with ChatGPT image generation on 2026-11-28; no third-party photos; released with this repository under its MIT licence.
+- `merch-bear.jpg` — AI-generated image made for this project with ChatGPT image generation on 2026-11-28; no third-party photos; released with this repository under its MIT licence.
+- `merch-camp-mug.jpg` — AI-generated image made for this project with ChatGPT image generation on 2026-11-28; no third-party photos; released with this repository under its MIT licence.
+- `merch-diner-mug.jpg` — AI-generated image made for this project with ChatGPT image generation on 2026-11-28; no third-party photos; released with this repository under its MIT licence.
+- `merch-mug.jpg` — AI-generated image made for this project with ChatGPT image generation on 2026-11-28; no third-party photos; released with this repository under its MIT licence.
+- `merch-neon-bear.jpg` — AI-generated image made for this project with ChatGPT image generation on 2026-11-28; no third-party photos; released with this repository under its MIT licence.
+- `merch-raincoat-bear.jpg` — AI-generated image made for this project with ChatGPT image generation on 2026-11-28; no third-party photos; released with this repository under its MIT licence.
