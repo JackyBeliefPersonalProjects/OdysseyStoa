@@ -29,6 +29,19 @@ export interface ListingFieldDefinition {
   options?: ListingFieldOption[] | null
   /** Used by `number`. */
   unit?: string | null
+  /**
+   * Text values that differ per language (e.g. a tasting note). Stored per locale in
+   * `Listing.localizedAttributes`; all other values are shared by every language.
+   */
+  translatable?: boolean | null
+}
+
+/** Passed to `format` so values can be rendered in the visitor's language. */
+export interface FormatContext {
+  /** Intl locale, e.g. "es-US". */
+  intl: string
+  /** Translate a core UI string (e.g. "common.yes"). */
+  t: (key: string) => string
 }
 
 export type ValidationResult = { ok: true; value: unknown } | { ok: false; error: string }
@@ -43,9 +56,13 @@ export interface ListingFieldType {
   /** Coerce and validate a non-empty raw value. Empty values are handled by the caller. */
   parse: (raw: unknown, def: ListingFieldDefinition) => ValidationResult
   /** Plain-text rendering for cards, detail pages and meta descriptions. */
-  format: (value: unknown, def: ListingFieldDefinition) => string
+  format: (value: unknown, def: ListingFieldDefinition, ctx?: FormatContext) => string
   /** Whether this type uses `options`. */
   hasOptions?: boolean
   /** How the public filter should match: exact value, or "contains" for arrays. */
   filterMode?: 'equals' | 'contains' | 'none'
+  /** Whether the `translatable` option makes sense for this type (free text). */
+  translatable?: boolean
+  /** Which input the admin form editor renders. Defaults to a text box. */
+  input?: 'text' | 'textarea' | 'number' | 'checkbox' | 'select' | 'multiSelect' | 'url' | 'email' | 'date'
 }

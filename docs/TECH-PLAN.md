@@ -145,8 +145,60 @@ pnpm generate:types
 
 ## 8. 已知限制与下一步
 
-1. `Listing.attributes` 目前在后台是 JSON 输入框。下一步做一个自定义字段组件，根据所选类型渲染成表单（Payload 支持自定义字段组件）。
-2. 前台文案目前是英文硬编码，前台多语言放在 v0.3。
+1. ~~`Listing.attributes` 是 JSON 输入框~~ 已改为表单编辑器（阶段 0）。
+2. ~~前台文案英文硬编码~~ 已支持多语言（阶段 0）。
 3. 草稿预览（Live Preview）尚未接入。
 4. 尚未发布预构建镜像；计划用 GitHub Actions 推送到 GHCR，届时安装不需要本地构建。
 5. 还没有 CI；建议加 typecheck + lint + test + docker build。
+
+## 9. 多行业套餐地基（阶段 0）
+
+### 9.1 行业包（vertical pack）
+
+一份代码，每个客户一个独立实例。实例用环境变量 `ODYSSEY_PACK` 选行业包（`src/packs/<id>/`），行业包决定：
+
+- 默认主题和可选主题（主题可以整体替换布局组件，见 9.3）；
+- 首次启动时导入的示例内容（`seed`，格式就是导出包，见 9.5）；
+- 行业专用文案（覆盖或补充 `src/i18n/messages`）；
+- schema.org 类型（如 `CafeOrCoffeeShop`、`HealthAndBeautyBusiness`），用于结构化数据；
+- 可选的扩展（字段类型、区块、集合）。
+
+**数据库 schema 是所有行业包的并集**，所以切换行业包不需要迁移，各行业只是默认值和内容不同。新增行业包：复制 `src/packs/general`，在 `src/packs/index.ts` 注册。
+
+### 9.2 多语言
+
+- 支持的语言在代码里固定（`src/i18n/config.ts`：en、zh-Hant、zh-Hans、es、ko、ru），因为它们是数据库列的一部分；新增语言需要迁移。
+- 主语言由 `DEFAULT_LOCALE` 决定，使用无前缀 URL；其他启用的语言在后台「Site → Languages」里勾选，URL 为 `/es/…`、`/zh-hant/…`。
+- `src/proxy.ts` 把无前缀路径改写到内部段 `/default/…`；`/<主语言>/…` 301/307 跳回无前缀地址。
+- 内容字段大多设为 localized。某语言还没翻译的页面先用主语言内容兜底显示，但输出 `noindex`，也不进站点地图，避免搜索引擎把它当成重复内容。
+- 自定义字段：类型定义里勾「每种语言不同」（translatable）的字段，其值按语言存在 `localizedAttributes`，其余共用 `attributes`。
+
+### 9.3 主题 v2
+
+主题 = CSS 变量类名 + 可选的整页组件替换。可替换：`Header`、`Footer`、`HomeFallback`、`Hero`、`Spotlight`、`ListingCard`、`ListingDetail`、`ContactButtons`（`src/themes/types.ts`）。查找顺序：扩展主题 → 行业包主题 → 内置主题；没替换的组件用 `src/themes/shared/`。
+
+### 9.4 头条区与联系方式
+
+- `Spotlights` 集合：关联条目或自定义标题/图片，角标、排序、起止时间；页面区块 `spotlight` 选择展示方式（主题决定 / 轮播 / 卡片 / 横幅），可用「精选」条目补位。
+- `Site → Contact` 的联系方式列表：WhatsApp、Telegram、微信（显示 ID + 二维码，可复制）、LINE、电话、短信、邮箱、各社交平台、地图等，每条可选显示在页头、页脚、条目详情。只是展示联系方式和链接，不接入任何商业消息接口。
+
+### 9.5 导出、导入、备份
+
+- 导出包格式 `odysseystoa-content` v1（`src/portability/types.ts`）：所有集合（不含账号和 Payload 内部表）、所有语言、全局设置；`.ostoa` 文件是 tar.gz，含 `content.json` 和 `media/`。
+- 询盘含访客个人信息，只有加 `--private` 才导出，并且必须加密（AES-256-GCM，scrypt 派生密钥，文件 `.ostoa.enc`）。
+- 导入通过 Payload 本地 API 写入，因此 SQLite ↔ Postgres 互通；关联 id 重新映射，引用后创建文档的关系做第二遍补齐。已验证 SQLite 导出 → Postgres 导入 → 再导出，内容一致。
+- 定时备份见 `.env.example` 的 `BACKUP_*`：本地保留 N 份，可选上传到任何 S3 兼容存储。
+- 命令行：`pnpm odyssey export|import|seed|backup|packs`；管理员 API：`/api/odyssey/export`、`/api/odyssey/import`、`/api/odyssey/seed`。
+- 包格式升级时，在 `src/portability/import.ts` 的 `upgrade()` 里兼容旧版本。
+
+### 9.6 迁移重置
+
+阶段 0 把迁移重新生成为一份初始迁移（`src/migrations/*/20261128_18244*_initial`）。之前用 PR #1 版本建的本地数据库需要删掉重建（Docker：`docker compose down -v` 后重新 `up`），首次启动会自动导入示例内容。
+
+### 9.7 咖啡店行业包（阶段 1）
+
+- `ODYSSEY_PACK=coffee`：三种条目类型（咖啡豆：烘焙度、处理法、风味、产地、烘焙日期；周边/公仔：系列、限量数、正版授权；饮品：冷热、奶类、季节限定），六个分类，示例店铺「Kettle & Kiln Coffee」（虚构，三语），示例插图在 `public/packs/coffee/`，生成脚本在 `scripts/pack-art/coffee/`。
+- 「烘焙坊」主题（`src/packs/coffee/theme/`）：顶部营业状态条、分栏首屏、卡片上的价格/烘焙度/风味标签、头条区（第一条大图 + 其余小卡，限时商品显示倒计时）、深色页脚含营业时间。
+- 为此加到核心、所有行业都能用的能力：条目的「已售罄」开关（结构化数据输出 OutOfStock）、头条倒计时、「到店信息」区块（地址、按商家时区计算的「营业中」、每周营业时间、导航）、货币单位（如 USD）的价格按访客语言格式化。
+- 迁移 `*_coffee_pack` 只新增表和列，阶段 0 的数据库直接升级，不需要重置。
+- 时间相关的文字（营业中、倒计时）只在浏览器里渲染，避免缓存页面显示过期时间。

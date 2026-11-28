@@ -5,9 +5,10 @@ import type { Media, Site } from '@/payload-types'
 
 export const getPayloadClient = () => getPayload({ config })
 
-export const getSite = cache(async (): Promise<Site> => {
+/** Site settings in a locale (localized fields fall back to the default locale). */
+export const getSite = cache(async (locale?: string): Promise<Site> => {
   const payload = await getPayloadClient()
-  return payload.findGlobal({ slug: 'site', depth: 1 })
+  return payload.findGlobal({ slug: 'site', depth: 1, locale: locale as never })
 })
 
 export const siteUrl = (site?: Pick<Site, 'siteUrl'> | null) =>

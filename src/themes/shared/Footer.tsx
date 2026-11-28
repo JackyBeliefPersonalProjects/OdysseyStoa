@@ -1,6 +1,9 @@
-import type { Site } from '@/payload-types'
+import type { PageContext } from '@/i18n/server'
+import { resolveTheme } from '..'
 
-export function Footer({ site }: { site: Site }) {
+export function Footer({ ctx }: { ctx: PageContext }) {
+  const { site } = ctx
+  const { ContactButtons } = resolveTheme(site.theme).components
   return (
     <footer className="site-footer">
       <div className="container footer-inner">
@@ -10,23 +13,13 @@ export function Footer({ site }: { site: Site }) {
           {site.footerText && <p className="muted">{site.footerText}</p>}
         </div>
         <address>
-          {site.email && <a href={`mailto:${site.email}`}>{site.email}</a>}
-          {site.phone && <a href={`tel:${site.phone.replace(/\s+/g, '')}`}>{site.phone}</a>}
           {site.address && <span>{site.address}</span>}
+          <ContactButtons ctx={ctx} placement="footer" />
         </address>
-        {!!site.social?.length && (
-          <ul className="social">
-            {site.social.map((s) => (
-              <li key={s.id ?? s.url}>
-                <a href={s.url} rel="noopener noreferrer" target="_blank">
-                  {s.platform}
-                </a>
-              </li>
-            ))}
-          </ul>
-        )}
       </div>
-      <div className="container muted small">© {new Date().getFullYear()} {site.name}</div>
+      <div className="container muted small">
+        © {new Date().getFullYear()} {site.name}. {ctx.t('footer.rights')}
+      </div>
     </footer>
   )
 }

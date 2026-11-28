@@ -1,17 +1,19 @@
 import Link from 'next/link'
-import { mediaUrl } from '@/lib/payload'
+import type { PageContext } from '@/i18n/server'
 import { cardFields } from '@/lib/listing-display'
+import { mediaUrl } from '@/lib/payload'
 import type { Listing, ListingType } from '@/payload-types'
 
-export function ListingCard({ listing, listingType }: { listing: Listing; listingType?: ListingType | null }) {
+export function ListingCard({ ctx, listing, listingType }: { ctx: PageContext; listing: Listing; listingType?: ListingType | null }) {
   const img = mediaUrl(listing.coverImage, 'card')
-  const facts = cardFields(listing, listingType)
+  const facts = cardFields(listing, listingType, ctx.fmt)
   return (
     <article className="card">
-      <Link href={`/listings/${listing.slug}`} className="card-link">
+      <Link href={ctx.href(`/listings/${listing.slug}`)} className="card-link">
         <div className="card-media">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           {img ? <img src={img} alt={listing.title} loading="lazy" /> : <div className="card-placeholder" />}
+          {listing.soldOut && <span className="badge on-media sold-out">{ctx.t('listing.soldOut')}</span>}
         </div>
         <div className="card-body">
           <h3>{listing.title}</h3>

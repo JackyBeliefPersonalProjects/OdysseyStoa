@@ -7,7 +7,7 @@ export const Media: CollectionConfig = {
   labels: { singular: t('Media', '媒体'), plural: t('Media', '媒体') },
   admin: { group: t('Content', '内容') },
   access: { read: anyone, create: isLoggedIn, update: isLoggedIn, delete: isLoggedIn },
-  fields: [{ name: 'alt', type: 'text', required: true, label: t('Alt text', '替代文字') }],
+  fields: [{ name: 'alt', type: 'text', required: true, localized: true, label: t('Alt text', '替代文字') }],
   upload: {
     staticDir: process.env.MEDIA_DIR || 'media',
     imageSizes: [
