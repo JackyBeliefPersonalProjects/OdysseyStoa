@@ -9,9 +9,9 @@ export const Categories: CollectionConfig = {
   admin: { useAsTitle: 'title', group: t('Catalog', '目录'), defaultColumns: ['title', 'slug', 'parent'] },
   access: { read: anyone, create: isLoggedIn, update: isLoggedIn, delete: isLoggedIn },
   fields: [
-    { name: 'title', type: 'text', required: true, label: t('Name', '名称') },
+    { name: 'title', type: 'text', required: true, localized: true, label: t('Name', '名称') },
     slugField(),
-    { name: 'description', type: 'textarea', label: t('Description', '描述') },
+    { name: 'description', type: 'textarea', localized: true, label: t('Description', '描述') },
     { name: 'image', type: 'upload', relationTo: 'media', label: t('Image', '图片') },
     {
       name: 'parent',

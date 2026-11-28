@@ -1,27 +1,33 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import type { Where } from 'payload'
-import { ListingCards, fetchListings } from '@/components/ListingGrid'
+import { ListingCards } from '@/components/ListingGrid'
+import { alternates, getPageContext } from '@/i18n/server'
 import type { ListingFieldDefinition } from '@/listing-fields/types'
 import { attributeWhere } from '@/lib/attribute-query'
-import { getPayloadClient, getSite } from '@/lib/payload'
+import { fetchListings } from '@/lib/content'
+import { getPayloadClient } from '@/lib/payload'
 import { odyssey } from '@/odyssey'
 
-export const metadata: Metadata = { title: 'Browse' }
-
 type Search = Record<string, string | string[] | undefined>
+type Props = { params: Promise<{ locale: string }>; searchParams: Promise<Search> }
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? ''
 
-export default async function ListingsIndex({ searchParams }: { searchParams: Promise<Search> }) {
-  const sp = await searchParams
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const ctx = await getPageContext((await params).locale)
+  return { title: ctx.t('listings.title'), alternates: alternates(ctx, '/listings') }
+}
+
+export default async function ListingsIndex({ params, searchParams }: Props) {
+  const [ctx, sp] = await Promise.all([getPageContext((await params).locale), searchParams])
+  const { t, locale } = ctx
   const payload = await getPayloadClient()
-  const [site, types, categories] = await Promise.all([
-    getSite(),
-    payload.find({ collection: 'listing-types', limit: 100, depth: 0 }),
-    payload.find({ collection: 'categories', limit: 200, depth: 0, sort: 'order' }),
+  const [types, categories] = await Promise.all([
+    payload.find({ collection: 'listing-types', limit: 100, depth: 0, locale }),
+    payload.find({ collection: 'categories', limit: 200, depth: 0, sort: 'order', locale }),
   ])
 
-  const type = types.docs.find((t) => t.slug === one(sp.type))
+  const type = types.docs.find((ty) => ty.slug === one(sp.type))
   const category = categories.docs.find((c) => c.slug === one(sp.category))
   const q = one(sp.q).slice(0, 100)
   const page = Math.max(1, Number(one(sp.page)) || 1)
@@ -50,27 +56,26 @@ export default async function ListingsIndex({ searchParams }: { searchParams: Pr
         ...customWhere,
       ],
     },
-    12,
-    page,
+    { locale, limit: 12, page },
   )
 
-  const heading = type?.pluralLabel || type?.title || 'Browse'
+  const heading = type?.pluralLabel || type?.title || t('listings.title')
 
   return (
     <section className="section container">
       <h1>{heading}</h1>
-      <form className="filters" method="get">
-        <input type="search" name="q" placeholder="Search" defaultValue={q} />
-        <select name="type" defaultValue={type?.slug ?? ''}>
-          <option value="">All types</option>
-          {types.docs.map((t) => (
-            <option key={t.id} value={t.slug ?? ''}>
-              {t.title}
+      <form className="filters" method="get" action={ctx.href('/listings')}>
+        <input type="search" name="q" placeholder={t('listings.search')} aria-label={t('listings.search')} defaultValue={q} />
+        <select name="type" defaultValue={type?.slug ?? ''} aria-label={t('listings.allTypes')}>
+          <option value="">{t('listings.allTypes')}</option>
+          {types.docs.map((ty) => (
+            <option key={ty.id} value={ty.slug ?? ''}>
+              {ty.title}
             </option>
           ))}
         </select>
-        <select name="category" defaultValue={category?.slug ?? ''}>
-          <option value="">All categories</option>
+        <select name="category" defaultValue={category?.slug ?? ''} aria-label={t('listings.allCategories')}>
+          <option value="">{t('listings.allCategories')}</option>
           {categories.docs.map((c) => (
             <option key={c.id} value={c.slug ?? ''}>
               {c.title}
@@ -79,12 +84,12 @@ export default async function ListingsIndex({ searchParams }: { searchParams: Pr
         </select>
         {filterDefs.map((def) =>
           def.options?.length || def.type === 'boolean' ? (
-            <select key={def.name} name={`f_${def.name}`} defaultValue={one(sp[`f_${def.name}`])}>
-              <option value="">{def.label}: any</option>
+            <select key={def.name} name={`f_${def.name}`} defaultValue={one(sp[`f_${def.name}`])} aria-label={def.label}>
+              <option value="">{t('listings.any', { label: def.label })}</option>
               {(def.type === 'boolean'
                 ? [
-                    { label: 'Yes', value: 'true' },
-                    { label: 'No', value: 'false' },
+                    { label: t('common.yes'), value: 'true' },
+                    { label: t('common.no'), value: 'false' },
                   ]
                 : def.options!
               ).map((o) => (
@@ -94,23 +99,23 @@ export default async function ListingsIndex({ searchParams }: { searchParams: Pr
               ))}
             </select>
           ) : (
-            <input key={def.name} name={`f_${def.name}`} placeholder={def.label} defaultValue={one(sp[`f_${def.name}`])} />
+            <input key={def.name} name={`f_${def.name}`} placeholder={def.label} aria-label={def.label} defaultValue={one(sp[`f_${def.name}`])} />
           ),
         )}
         <button className="button" type="submit">
-          Filter
+          {t('listings.filter')}
         </button>
       </form>
 
-      <ListingCards listings={result.docs} themeId={site.theme} />
+      <ListingCards ctx={ctx} listings={result.docs} />
 
       {result.totalPages > 1 && (
-        <nav className="pagination" aria-label="Pagination">
+        <nav className="pagination" aria-label={t('listings.pagination')}>
           {Array.from({ length: result.totalPages }, (_, i) => i + 1).map((n) => {
-            const params = new URLSearchParams(Object.entries(sp).map(([k, v]) => [k, one(v)]))
-            params.set('page', String(n))
+            const qs = new URLSearchParams(Object.entries(sp).map(([k, v]) => [k, one(v)]))
+            qs.set('page', String(n))
             return (
-              <Link key={n} href={`/listings?${params}`} aria-current={n === page ? 'page' : undefined}>
+              <Link key={n} href={`${ctx.href('/listings')}?${qs}`} aria-current={n === page ? 'page' : undefined}>
                 {n}
               </Link>
             )

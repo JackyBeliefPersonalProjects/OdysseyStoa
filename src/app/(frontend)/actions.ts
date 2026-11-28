@@ -1,7 +1,10 @@
 'use server'
 
 import { headers } from 'next/headers'
+import { DEFAULT_LOCALE, isLocale } from '@/i18n/config'
+import { createTranslator } from '@/i18n/messages'
 import { getPayloadClient } from '@/lib/payload'
+import { activePack } from '@/packs'
 
 export type InquiryState = { status: 'idle' | 'success' } | { status: 'error'; message: string }
 
@@ -20,9 +23,12 @@ export async function submitInquiry(_prev: InquiryState, fd: FormData): Promise<
   const phone = str(fd, 'phone', 40)
   const message = str(fd, 'message', 5000)
   const listing = Number(fd.get('listing')) || undefined
+  const rawLocale = str(fd, 'locale', 16)
+  const locale = isLocale(rawLocale) ? rawLocale : DEFAULT_LOCALE
+  const t = createTranslator(locale, activePack.messages)
 
   if (!name || !message || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    return { status: 'error', message: 'Please fill in your name, a valid email and a message.' }
+    return { status: 'error', message: t('inquiry.invalid') }
   }
 
   try {
@@ -30,12 +36,12 @@ export async function submitInquiry(_prev: InquiryState, fd: FormData): Promise<
     const h = await headers()
     await payload.create({
       collection: 'inquiries',
-      data: { name, email, phone: phone || undefined, message, listing, sourceUrl: h.get('referer') ?? undefined },
+      data: { name, email, phone: phone || undefined, message, listing, locale, sourceUrl: h.get('referer') ?? undefined },
       overrideAccess: true,
     })
     return { status: 'success' }
   } catch (err) {
     console.error('[odysseystoa] inquiry failed', err)
-    return { status: 'error', message: 'Something went wrong. Please try again or email us directly.' }
+    return { status: 'error', message: t('inquiry.failed') }
   }
 }

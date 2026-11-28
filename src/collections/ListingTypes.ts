@@ -11,6 +11,7 @@ import type { ListingFieldRegistry } from '@/listing-fields/registry'
 export const createListingTypes = (registry: ListingFieldRegistry): CollectionConfig => {
   const typeOptions = [...registry.values()].map((ft) => ({ label: ft.label, value: ft.type }))
   const optionTypes = [...registry.values()].filter((ft) => ft.hasOptions).map((ft) => ft.type)
+  const translatableTypes = [...registry.values()].filter((ft) => ft.translatable).map((ft) => ft.type)
 
   return {
     slug: 'listing-types',
@@ -25,11 +26,12 @@ export const createListingTypes = (registry: ListingFieldRegistry): CollectionCo
     },
     access: { read: anyone, create: isAdmin, update: isAdmin, delete: isAdmin },
     fields: [
-      { name: 'title', type: 'text', required: true, label: t('Name', '名称') },
+      { name: 'title', type: 'text', required: true, localized: true, label: t('Name', '名称') },
       slugField(),
       {
         name: 'pluralLabel',
         type: 'text',
+        localized: true,
         label: t('Plural label (public)', '复数名称（前台显示）'),
         admin: { description: t('e.g. "Our Services"', '例如 "Our Services"') },
       },
@@ -52,7 +54,7 @@ export const createListingTypes = (registry: ListingFieldRegistry): CollectionCo
           {
             type: 'row',
             fields: [
-              { name: 'label', type: 'text', required: true, label: t('Label', '显示名称') },
+              { name: 'label', type: 'text', required: true, localized: true, label: t('Label', '显示名称') },
               {
                 name: 'name',
                 type: 'text',
@@ -73,10 +75,16 @@ export const createListingTypes = (registry: ListingFieldRegistry): CollectionCo
               { name: 'required', type: 'checkbox', label: t('Required', '必填') },
               { name: 'filterable', type: 'checkbox', label: t('Filterable', '可筛选') },
               { name: 'showInCard', type: 'checkbox', label: t('Show on cards', '在卡片上显示') },
+              {
+                name: 'translatable',
+                type: 'checkbox',
+                label: t('Different per language', '各语言分别填写'),
+                admin: { condition: (_, s) => translatableTypes.includes(s?.type) },
+              },
             ],
           },
           { name: 'unit', type: 'text', label: t('Unit (numbers)', '单位（数字）'), admin: { condition: (_, s) => s?.type === 'number' } },
-          { name: 'helpText', type: 'text', label: t('Help text', '说明文字') },
+          { name: 'helpText', type: 'text', localized: true, label: t('Help text', '说明文字') },
           {
             name: 'options',
             type: 'array',
@@ -86,7 +94,7 @@ export const createListingTypes = (registry: ListingFieldRegistry): CollectionCo
               {
                 type: 'row',
                 fields: [
-                  { name: 'label', type: 'text', required: true, label: t('Label', '显示名称') },
+                  { name: 'label', type: 'text', required: true, localized: true, label: t('Label', '显示名称') },
                   { name: 'value', type: 'text', required: true, label: t('Value', '值') },
                 ],
               },

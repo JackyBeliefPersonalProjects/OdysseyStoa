@@ -71,9 +71,38 @@ export const extensionThemes = {
 }
 ```
 
-可覆盖的组件：`Header`、`Footer`、`ListingCard`（见 `src/themes/types.ts`）。
+可覆盖的组件：`Header`、`Footer`、`HomeFallback`、`Hero`、`Spotlight`、`ListingCard`、`ListingDetail`、`ContactButtons`（见 `src/themes/types.ts`）。每个组件都会收到 `ctx`（当前语言、站点设置、翻译函数 `ctx.t`、带语言前缀的链接 `ctx.href`）。前台文字请用 `ctx.t('key')`，不要写死英文。
 
-## 5. 原则
+主题还可以带 `stylesheets`（如 Google Fonts 链接），会在 `<head>` 里加载。
+
+## 5. 新行业包
+
+行业包是一类商家的整套默认配置，见 [TECH-PLAN.md §9.1](./TECH-PLAN.md#91-行业包vertical-pack)。
+
+```ts
+// src/packs/coffee/index.ts
+import { definePack } from '../types'
+import { coffeeSeed } from './seed'          // 示例内容，格式同导出包（ContentBundle）
+
+export const coffeePack = definePack({
+  id: 'coffee',
+  label: { en: 'Coffee shop', zh: '咖啡店' },
+  description: { en: 'Menu, opening hours, events.', zh: '菜单、营业时间、活动。' },
+  defaultTheme: 'roastery',               // 主题在 src/packs/frontend.tsx 注册组件
+  themes: [{ id: 'roastery', label: { en: 'Roastery', zh: '烘焙坊' } }],
+  suggestedLocales: ['zh-Hant', 'es'],
+  messages: { en: { 'detail.interested': 'Want to try it? Ask us' } },   // 覆盖前台文案
+  seed: coffeeSeed,
+  schemaOrg: { business: 'CafeOrCoffeeShop', listing: { menu: 'MenuItem' } },
+  // extension: { listingFieldTypes: […], blocks: […] },   可选：本行业专用的字段类型、区块、集合
+})
+```
+
+在 `src/packs/index.ts` 的 `packs` 里加入，部署时设置 `ODYSSEY_PACK=coffee`。
+
+示例内容最简单的做法：在后台把演示站做好，`pnpm odyssey export`，把 `content.json` 整理成 `seed.ts`。
+
+## 6. 原则
 
 - 能用扩展做的不改核心；确实需要改核心的，优先把它改成一个新的扩展点。
 - 扩展之间不要互相依赖内部实现。
