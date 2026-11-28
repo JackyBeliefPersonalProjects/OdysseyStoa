@@ -2,6 +2,7 @@ import * as migration_20261128_182446_initial from './20261128_182446_initial';
 import * as migration_20261128_185221_coffee_pack from './20261128_185221_coffee_pack';
 import * as migration_20261128_191455_branches from './20261128_191455_branches';
 import * as migration_20261128_233122_team from './20261128_233122_team';
+import * as migration_20261128_235500_rels_cascade from './20261128_235500_rels_cascade';
 
 export const migrations = [
   {
@@ -22,6 +23,11 @@ export const migrations = [
   {
     up: migration_20261128_233122_team.up,
     down: migration_20261128_233122_team.down,
-    name: '20261128_233122_team'
+    name: '20261128_233122_team',
+  },
+  {
+    up: migration_20261128_235500_rels_cascade.up,
+    down: migration_20261128_235500_rels_cascade.down,
+    name: '20261128_235500_rels_cascade',
   },
 ];
