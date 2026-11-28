@@ -1,6 +1,6 @@
 import type { Endpoint, PayloadRequest } from 'payload'
 import { hasRole } from '@/access'
-import { activePack } from '@/packs'
+import { activePack, packMediaDir } from '@/packs'
 import { openArchive, packArchive } from './archive'
 import { exportSite } from './export'
 import { importBundle } from './import'
@@ -74,7 +74,7 @@ export const portabilityEndpoints: Endpoint[] = [
       if (!activePack.seed) return Response.json({ error: `Pack "${activePack.id}" has no starter content` }, { status: 400 })
       const form = await req.formData!().catch(() => null)
       try {
-        const report = await importBundle(req.payload, activePack.seed, { replace: form?.get('replace') === '1' })
+        const report = await importBundle(req.payload, activePack.seed, { replace: form?.get('replace') === '1', mediaDir: packMediaDir(activePack) })
         return Response.json(report)
       } catch (err) {
         return Response.json({ error: (err as Error).message }, { status: 400 })

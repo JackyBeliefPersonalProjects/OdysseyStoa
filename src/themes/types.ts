@@ -38,6 +38,8 @@ export interface ThemeComponents {
   ListingCard: React.ComponentType<{ ctx: PageContext; listing: Listing; listingType?: ListingType | null }>
   ListingDetail: React.ComponentType<ListingDetailProps>
   ContactButtons: React.ComponentType<{ ctx: PageContext; placement?: ContactPlacement; compact?: boolean }>
+  /** Address, opening hours and directions (the "visit" block). */
+  Visit: React.ComponentType<{ ctx: PageContext; heading?: string | null; note?: string | null }>
 }
 
 /**

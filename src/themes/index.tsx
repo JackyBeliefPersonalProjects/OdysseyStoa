@@ -8,6 +8,7 @@ import { HomeFallback } from './shared/HomeFallback'
 import { ListingCard } from './shared/ListingCard'
 import { ListingDetail } from './shared/ListingDetail'
 import { Spotlight } from './shared/Spotlight'
+import { Visit } from './shared/Visit'
 import type { ThemeComponents, ThemeDefinition } from './types'
 
 const builtin: Record<string, ThemeDefinition> = {
@@ -15,7 +16,7 @@ const builtin: Record<string, ThemeDefinition> = {
   midnight: { id: 'midnight', className: 'theme-midnight' },
 }
 
-const defaults: ThemeComponents = { Header, Footer, HomeFallback, Hero, Spotlight, ListingCard, ListingDetail, ContactButtons }
+const defaults: ThemeComponents = { Header, Footer, HomeFallback, Hero, Spotlight, ListingCard, ListingDetail, ContactButtons, Visit }
 
 /** Theme by id: pack and extension themes first, then built-ins; unknown ids fall back to classic. */
 export const resolveTheme = (id?: string | null) => {

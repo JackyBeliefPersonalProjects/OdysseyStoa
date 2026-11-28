@@ -20,7 +20,7 @@ export const createListings = (registry: ListingFieldRegistry): CollectionConfig
     admin: {
       useAsTitle: 'title',
       group: t('Catalog', '目录'),
-      defaultColumns: ['title', 'listingType', 'featured', '_status', 'updatedAt'],
+      defaultColumns: ['title', 'listingType', 'featured', 'soldOut', '_status', 'updatedAt'],
     },
     versions: { drafts: true },
     access: {
@@ -53,6 +53,15 @@ export const createListings = (registry: ListingFieldRegistry): CollectionConfig
         type: 'checkbox',
         label: t('Featured', '精选'),
         admin: { position: 'sidebar' },
+      },
+      {
+        name: 'soldOut',
+        type: 'checkbox',
+        label: t('Sold out / unavailable', '已售罄 / 暂不可约'),
+        admin: {
+          position: 'sidebar',
+          description: t('Still shown, marked as sold out.', '仍然显示，但标为售罄。'),
+        },
       },
       {
         name: 'summary',

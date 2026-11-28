@@ -38,6 +38,14 @@ export const builtinListingFieldTypes: ListingFieldType[] = [
       return Number.isFinite(n) ? ok(n) : fail('must be a number')
     },
     format: (v, def, ctx) => {
+      // A three-letter unit such as USD is a currency: "$28.00" / "US$28.00".
+      if (ctx && def.unit && /^[A-Z]{3}$/.test(def.unit)) {
+        try {
+          return new Intl.NumberFormat(ctx.intl, { style: 'currency', currency: def.unit }).format(Number(v))
+        } catch {
+          // not a currency code: fall through
+        }
+      }
       const n = ctx ? new Intl.NumberFormat(ctx.intl).format(Number(v)) : String(v)
       return def.unit ? `${n} ${def.unit}` : n
     },

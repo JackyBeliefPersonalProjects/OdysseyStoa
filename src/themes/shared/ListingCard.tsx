@@ -13,6 +13,7 @@ export function ListingCard({ ctx, listing, listingType }: { ctx: PageContext; l
         <div className="card-media">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           {img ? <img src={img} alt={listing.title} loading="lazy" /> : <div className="card-placeholder" />}
+          {listing.soldOut && <span className="badge on-media sold-out">{ctx.t('listing.soldOut')}</span>}
         </div>
         <div className="card-body">
           <h3>{listing.title}</h3>

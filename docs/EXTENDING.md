@@ -80,7 +80,7 @@ export const extensionThemes = {
 行业包是一类商家的整套默认配置，见 [TECH-PLAN.md §9.1](./TECH-PLAN.md#91-行业包vertical-pack)。
 
 ```ts
-// src/packs/coffee/index.ts
+// src/packs/coffee/index.ts（简化版，完整的见仓库）
 import { definePack } from '../types'
 import { coffeeSeed } from './seed'          // 示例内容，格式同导出包（ContentBundle）
 
@@ -93,6 +93,7 @@ export const coffeePack = definePack({
   suggestedLocales: ['zh-Hant', 'es'],
   messages: { en: { 'detail.interested': 'Want to try it? Ask us' } },   // 覆盖前台文案
   seed: coffeeSeed,
+  seedMediaDir: 'public/packs/coffee',  // 示例内容引用的图片文件放这里（随 Docker 镜像发布）
   schemaOrg: { business: 'CafeOrCoffeeShop', listing: { menu: 'MenuItem' } },
   // extension: { listingFieldTypes: […], blocks: […] },   可选：本行业专用的字段类型、区块、集合
 })

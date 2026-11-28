@@ -69,7 +69,6 @@ export const generalSeed: ContentBundle = {
               { label: { en: 'Linen', 'zh-Hant': '亞麻', es: 'Lino' }, value: 'linen' },
             ],
           },
-          { name: 'inStock', label: { en: 'In stock', 'zh-Hant': '現貨', es: 'Disponible' }, type: 'boolean', filterable: true },
           {
             name: 'care',
             label: { en: 'Care', 'zh-Hant': '保養方式', es: 'Cuidado' },
@@ -98,7 +97,7 @@ export const generalSeed: ContentBundle = {
           es: 'Hecha a mano, 12 oz, apta para lavavajillas.',
         },
         description: { en: rich('Each mug is thrown by hand in our Brooklyn studio.') },
-        attributes: { price: 28, material: 'ceramic', inStock: true, care: 'Dishwasher safe.' },
+        attributes: { price: 28, material: 'ceramic', care: 'Dishwasher safe.' },
         localizedAttributes: { 'zh-Hant': { care: '可用洗碗機清洗。' }, es: { care: 'Apta para lavavajillas.' } },
       },
       {
@@ -109,7 +108,7 @@ export const generalSeed: ContentBundle = {
         listingType: 'type-product',
         categories: ['cat-kitchen'],
         summary: { en: 'Solid walnut, oiled finish.', 'zh-Hant': '實心胡桃木，油蠟塗裝。', es: 'Nogal macizo, acabado al aceite.' },
-        attributes: { price: 64, material: 'wood', inStock: true, care: 'Hand wash, oil monthly.' },
+        attributes: { price: 64, material: 'wood', care: 'Hand wash, oil monthly.' },
       },
       {
         id: 'l-throw',
@@ -119,7 +118,8 @@ export const generalSeed: ContentBundle = {
         listingType: 'type-product',
         categories: ['cat-home'],
         summary: { en: 'Stonewashed European linen.', 'zh-Hant': '水洗歐洲亞麻。', es: 'Lino europeo lavado a la piedra.' },
-        attributes: { price: 120, material: 'linen', inStock: false },
+        soldOut: true,
+        attributes: { price: 120, material: 'linen' },
       },
     ],
     spotlights: [

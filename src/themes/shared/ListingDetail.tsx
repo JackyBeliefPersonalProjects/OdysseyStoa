@@ -1,7 +1,7 @@
 import { asMedia, mediaUrl } from '@/lib/payload'
 import type { ListingDetailProps } from '../types'
 
-export function ListingDetail({ listing, listingType, facts, slots }: ListingDetailProps) {
+export function ListingDetail({ ctx, listing, listingType, facts, slots }: ListingDetailProps) {
   const cover = mediaUrl(listing.coverImage, 'hero')
   const gallery = (listing.gallery ?? []).map(asMedia).filter((m) => m !== null)
   return (
@@ -12,6 +12,7 @@ export function ListingDetail({ listing, listingType, facts, slots }: ListingDet
         <div>
           {listingType && <p className="eyebrow">{listingType.title}</p>}
           <h1>{listing.title}</h1>
+          {listing.soldOut && <p className="badge sold-out">{ctx.t('listing.soldOut')}</p>}
           {listing.summary && <p className="lead">{listing.summary}</p>}
           {!!facts.length && (
             <dl className="spec">

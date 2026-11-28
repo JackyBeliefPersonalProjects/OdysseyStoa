@@ -1,5 +1,5 @@
 import type { Payload } from 'payload'
-import { activePack } from '@/packs'
+import { activePack, packMediaDir } from '@/packs'
 import { scheduleBackups } from '@/portability/backup'
 import { importBundle, isEmptySite } from '@/portability/import'
 
@@ -15,7 +15,7 @@ export const onInit = async (payload: Payload) => {
     try {
       if (await isEmptySite(payload)) {
         payload.logger.info(`[odysseystoa] empty site: loading starter content of pack "${activePack.id}"`)
-        const report = await importBundle(payload, activePack.seed)
+        const report = await importBundle(payload, activePack.seed, { mediaDir: packMediaDir(activePack) })
         for (const w of report.warnings) payload.logger.warn(`[odysseystoa seed] ${w}`)
       }
     } catch (err) {

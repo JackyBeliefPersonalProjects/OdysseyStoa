@@ -215,6 +215,13 @@ export const createSite = (themes: ThemeManifest[], defaultTheme?: string): Glob
                   admin: { description: t('e.g. Queens, Brooklyn, Manhattan', '例如 Queens, Brooklyn, Manhattan') },
                 },
                 {
+                  name: 'timeZone',
+                  type: 'text',
+                  defaultValue: 'America/New_York',
+                  label: t('Time zone', '时区'),
+                  admin: { description: t('Used for "Open now". IANA name, e.g. America/New_York', '用于显示「营业中」。IANA 名称，例如 America/New_York') },
+                },
+                {
                   name: 'openingHours',
                   type: 'array',
                   label: t('Opening hours', '营业时间'),

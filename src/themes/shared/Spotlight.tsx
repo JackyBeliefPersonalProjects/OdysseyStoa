@@ -1,4 +1,6 @@
 import Link from 'next/link'
+import { Countdown } from '@/components/Countdown'
+import { countdownLabels } from '@/components/time-labels'
 import type { PageContext } from '@/i18n/server'
 import type { SpotlightItem } from '@/lib/content'
 import type { SpotlightVariant } from '../types'
@@ -63,6 +65,7 @@ export function Spotlight({
                 <div className="card-body">
                   <h3>{item.heading}</h3>
                   {item.text && <p className="muted">{item.text}</p>}
+                  {item.endsAt && <Countdown until={item.endsAt} labels={countdownLabels(ctx.t)} />}
                   {item.linkLabel && <span className="text-link">{item.linkLabel} →</span>}
                 </div>
               </>

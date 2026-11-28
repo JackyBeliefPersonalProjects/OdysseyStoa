@@ -31,6 +31,11 @@ export interface VerticalPack {
   messages?: Partial<Record<Locale, Messages>>
   /** Starter content: listing types, categories, pages, sample listings, site settings. */
   seed?: ContentBundle
+  /**
+   * Folder (relative to the project root) holding the image files that `seed.collections.media`
+   * refers to by filename. Keep it under `public/` so it ships in the Docker image.
+   */
+  seedMediaDir?: string
   /** schema.org types used in structured data. */
   schemaOrg?: {
     /** The business itself, e.g. "CafeOrCoffeeShop". Defaults to "LocalBusiness". */

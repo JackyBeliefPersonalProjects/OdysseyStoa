@@ -22,6 +22,7 @@ const eslintConfig = [
       'src/payload-generated-schema.ts',
       'src/migrations/',
       'src/app/(payload)/',
+      'scripts/pack-art/',
     ],
   },
 ]

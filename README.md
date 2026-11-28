@@ -16,9 +16,10 @@
 - **Block-based pages** (hero, rich text, listing grid, call to action, contact form)
 - **Inquiries inbox** with email notifications (SMTP optional) and basic spam protection
 - **SEO**: per-page meta, Open Graph, `sitemap.xml`, `robots.txt`, JSON-LD
-- **Vertical packs**: one setting (`ODYSSEY_PACK`) picks the look, starter content, wording and schema.org types for a kind of business
+- **Vertical packs**: one setting (`ODYSSEY_PACK`) picks the look, starter content, wording and schema.org types for a kind of business. Included: `general` and `coffee` (roastery theme, beans with roast level and tasting notes, drinks menu, limited collectibles with a countdown)
 - **Multilingual front end**: English, 繁體中文, Español (also 简体中文, 한국어, Русский), with `/es/…` style URLs, a language switcher, hreflang and per-language sitemap. Untranslated pages are left out of search engines instead of showing mixed languages
 - **Spotlight (headline area)**: pick the items to push, with a badge, dates and a carousel, cards or banner layout
+- **Visit us**: address, opening hours with a live "open now" status, directions; a "sold out" switch on every listing
 - **Contact buttons**: WhatsApp, Telegram, WeChat (ID + QR code), LINE, KakaoTalk, phone, SMS, email, Instagram, Facebook, TikTok, 小红书, YouTube, X, Google Maps, placed in the header, footer or on listings
 - **Phone-friendly editing**: custom fields get a real form (no JSON), with per-language values where needed
 - **Export, import and backups**: move a whole site (all languages and media) between hosts and between SQLite and Postgres; encrypted scheduled backups, optionally to S3-compatible storage

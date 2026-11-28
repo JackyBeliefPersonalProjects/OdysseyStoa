@@ -90,6 +90,8 @@ export function RenderBlocks({ ctx, blocks }: { ctx: PageContext; blocks?: Page[
                 <theme.ContactButtons ctx={ctx} />
               </section>
             )
+          case 'visit':
+            return <theme.Visit key={key} ctx={ctx} heading={block.heading} note={block.note} />
           default: {
             const type = (block as { blockType: string }).blockType
             const Custom = extensionBlockRenderers[type] as

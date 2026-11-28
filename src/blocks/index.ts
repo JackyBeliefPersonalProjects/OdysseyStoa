@@ -54,6 +54,16 @@ export const ContactFormBlock: Block = {
   ],
 }
 
+/** Address, opening hours with an "open now" status, and a directions link (from Site → Business info). */
+export const VisitBlock: Block = {
+  slug: 'visit',
+  labels: { singular: t('Visit us (address and hours)', '到店信息（地址和营业时间）'), plural: t('Visit us', '到店信息') },
+  fields: [
+    { name: 'heading', type: 'text', localized: true, label: t('Heading (optional)', '标题（可选）') },
+    { name: 'note', type: 'textarea', localized: true, label: t('Note, e.g. parking or holiday hours', '备注，例如停车或节假日营业时间') },
+  ],
+}
+
 /** The "headline" area: current Spotlight entries, styled by the active theme. */
 export const SpotlightBlock: Block = {
   slug: 'spotlight',
@@ -100,4 +110,5 @@ export const blocks: Block[] = [
   CallToActionBlock,
   ContactFormBlock,
   ContactButtonsBlock,
+  VisitBlock,
 ]

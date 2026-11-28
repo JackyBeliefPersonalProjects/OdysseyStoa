@@ -81,6 +81,8 @@ export interface SpotlightItem {
   href?: string | null
   linkLabel?: string | null
   listing?: Listing | null
+  /** When the offer ends (themes can show a countdown). */
+  endsAt?: string | null
 }
 
 const listingItem = (l: Listing, extra: Partial<SpotlightItem> = {}): SpotlightItem => ({
@@ -124,6 +126,7 @@ export async function getSpotlightItems(opts: { locale: Locale; limit: number; f
       ...(asMedia(s.image) ? { image: asMedia(s.image) } : {}),
       ...(s.linkHref ? { href: s.linkHref } : {}),
       linkLabel: s.linkLabel,
+      endsAt: s.endsAt,
     }
     if (listing) return [listingItem(listing, overrides)]
     if (!s.heading) return []

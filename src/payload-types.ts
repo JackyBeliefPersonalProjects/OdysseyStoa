@@ -152,6 +152,10 @@ export interface Listing {
   listingType: number | ListingType;
   categories?: (number | Category)[] | null;
   featured?: boolean | null;
+  /**
+   * Still shown, marked as sold out.
+   */
+  soldOut?: boolean | null;
   summary?: string | null;
   coverImage?: (number | null) | Media;
   gallery?: (number | Media)[] | null;
@@ -398,6 +402,13 @@ export interface Page {
             blockName?: string | null;
             blockType: 'contactButtons';
           }
+        | {
+            heading?: string | null;
+            note?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'visit';
+          }
       )[]
     | null;
   meta?: {
@@ -595,6 +606,7 @@ export interface ListingsSelect<T extends boolean = true> {
   listingType?: T;
   categories?: T;
   featured?: T;
+  soldOut?: T;
   summary?: T;
   coverImage?: T;
   gallery?: T;
@@ -736,6 +748,14 @@ export interface PagesSelect<T extends boolean = true> {
           | {
               heading?: T;
               intro?: T;
+              id?: T;
+              blockName?: T;
+            };
+        visit?:
+          | T
+          | {
+              heading?: T;
+              note?: T;
               id?: T;
               blockName?: T;
             };
@@ -919,7 +939,7 @@ export interface Site {
    */
   siteUrl?: string | null;
   languages?: ('zh-Hant' | 'zh-Hans' | 'es' | 'ko' | 'ru')[] | null;
-  theme: 'classic' | 'midnight';
+  theme: 'classic' | 'midnight' | 'roastery';
   /**
    * Hex value, e.g. #1f4d3a
    */
@@ -981,6 +1001,10 @@ export interface Site {
      * e.g. Queens, Brooklyn, Manhattan
      */
     serviceArea?: string | null;
+    /**
+     * Used for "Open now". IANA name, e.g. America/New_York
+     */
+    timeZone?: string | null;
     openingHours?:
       | {
           days: ('Mo' | 'Tu' | 'We' | 'Th' | 'Fr' | 'Sa' | 'Su')[];
@@ -1042,6 +1066,7 @@ export interface SiteSelect<T extends boolean = true> {
         longitude?: T;
         priceRange?: T;
         serviceArea?: T;
+        timeZone?: T;
         openingHours?:
           | T
           | {

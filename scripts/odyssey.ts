@@ -34,6 +34,8 @@ const main = async () => {
     return
   }
 
+  // The CLI decides what goes in: never auto-load starter content on start (it would block import).
+  process.env.SEED_ON_FIRST_START = 'false'
   const { default: config } = await import('../src/payload.config')
   const payload = await getPayload({ config })
   const log = (m: string) => console.log(m)
@@ -68,10 +70,10 @@ const main = async () => {
       await archive.cleanup()
     }
   } else if (cmd === 'seed') {
-    const { activePack } = await import('../src/packs')
+    const { activePack, packMediaDir } = await import('../src/packs')
     const { importBundle } = await import('../src/portability/import')
     if (!activePack.seed) throw new Error(`Pack "${activePack.id}" has no starter content`)
-    log(JSON.stringify(await importBundle(payload, activePack.seed, { replace: flag('replace'), log }), null, 2))
+    log(JSON.stringify(await importBundle(payload, activePack.seed, { replace: flag('replace'), log, mediaDir: packMediaDir(activePack) }), null, 2))
   } else if (cmd === 'backup') {
     const { runBackup } = await import('../src/portability/backup')
     const r = await runBackup(payload)

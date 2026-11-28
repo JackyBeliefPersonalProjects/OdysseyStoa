@@ -589,3 +589,76 @@ a.contact-button:hover {
   right: auto;
   left: 0;
 }
+
+/* Sold out */
+.badge.sold-out {
+  background: var(--text);
+  color: var(--bg);
+}
+p.badge.sold-out {
+  display: inline-block;
+  margin: 0 0 12px;
+}
+
+/* Countdown on limited offers */
+.countdown {
+  display: inline-block;
+  margin: 4px 0 8px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Visit us: address, open now, hours */
+.visit-grid {
+  display: grid;
+  gap: 32px;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  align-items: start;
+}
+.visit-address {
+  font-style: normal;
+  display: flex;
+  flex-direction: column;
+  margin: 8px 0 20px;
+  font-size: 1.125rem;
+}
+.visit-note {
+  margin-top: 16px;
+}
+.open-now {
+  margin: 0 0 8px;
+}
+.open-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #9a9a9a;
+  vertical-align: middle;
+}
+.open-now.is-open .open-dot {
+  background: #2e9d5b;
+  box-shadow: 0 0 0 4px rgba(46, 157, 91, 0.18);
+}
+table.hours {
+  width: 100%;
+  border-collapse: collapse;
+}
+table.hours caption {
+  text-align: left;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+table.hours th,
+table.hours td {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  font-weight: normal;
+}
+table.hours td {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
