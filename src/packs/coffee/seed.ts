@@ -846,6 +846,79 @@ export const coffeeSeed: ContentBundle = {
         active: true,
       },
     ],
+    'team-members': [
+      {
+        id: 't-ny',
+        order: 1,
+        active: true,
+        branches: ['b-ny'],
+        name: L('Mateo Alvarez', 'Mateo Alvarez', 'Mateo Alvarez'),
+        role: L('Head barista, New York', '紐約店首席咖啡師', 'Barista principal, Nueva York'),
+        photoFocus: 'top',
+        quote: L(
+          'A good cup tastes like someone was paying attention.',
+          '好咖啡喝得出來，是有人用心在沖。',
+          'Un buen café sabe a que alguien estaba prestando atención.',
+        ),
+        bio: L(
+          'Mateo runs the bar in Flushing and dials in the espresso every morning before the doors open. Ask him about the roast of the week; he has opinions.',
+          'Mateo 負責法拉盛店的吧台，每天開門前親手校準義式咖啡。想知道本週烘焙？問他就對了。',
+          'Mateo dirige la barra de Flushing y ajusta el espresso cada mañana antes de abrir. Pregúntale por el tueste de la semana: tiene opiniones.',
+        ),
+        highlights: [
+          { text: L('Espresso & latte art', '義式咖啡與拉花', 'Espresso y latte art') },
+          { text: L('Signature: Duo house blend', '招牌：Duo 綜合豆', 'Especialidad: mezcla Duo') },
+        ],
+      },
+      {
+        id: 't-hk',
+        order: 2,
+        active: true,
+        branches: ['b-hk'],
+        name: L('Cindy', 'Cindy', 'Cindy'),
+        role: L('Global CEO & Hong Kong store manager', '全球 CEO・香港店長', 'CEO global y gerente de Hong Kong'),
+        photoFocus: 'top',
+        quote: L(
+          'Coffee is a good excuse to stay up a little later.',
+          '咖啡，是晚一點回家的好藉口。',
+          'El café es una buena excusa para quedarse un rato más.',
+        ),
+        bio: L(
+          'Cindy co-founded Jacky & Cindy and still runs the Sheung Wan bar herself. The Harbour Night Roast and the late-night yuenyeung are hers.',
+          'Cindy 是 Jacky & Cindy 的共同創辦人，至今仍親自主理上環店。港夜深焙和深夜鴛鴦都出自她手。',
+          'Cindy cofundó Jacky & Cindy y sigue al frente de la barra de Sheung Wan. El Harbour Night Roast y el yuenyeung de medianoche son suyos.',
+        ),
+        highlights: [
+          { text: L('Co-founder', '共同創辦人', 'Cofundadora') },
+          { text: L('Signature: yuenyeung', '招牌：鴛鴦', 'Especialidad: yuenyeung') },
+          { text: L('Harbour Night Roast', '港夜深焙', 'Harbour Night Roast') },
+        ],
+      },
+      {
+        id: 't-van',
+        order: 3,
+        active: true,
+        branches: ['b-van'],
+        name: L('Jacky', 'Jacky', 'Jacky'),
+        role: L('Store manager & head barista, Vancouver', '溫哥華店長・首席咖啡師', 'Gerente y barista principal, Vancouver'),
+        photoFocus: 'top',
+        quote: L(
+          'Slow mornings, steady hands, one cup at a time.',
+          '慢慢的早晨，穩穩的手，一次一杯。',
+          'Mañanas tranquilas, manos firmes, una taza a la vez.',
+        ),
+        bio: L(
+          'Jacky co-founded Jacky & Cindy and runs the Mount Pleasant bar, where he pulls every shot of the Pacific Rain blend by hand.',
+          'Jacky 是 Jacky & Cindy 的共同創辦人，主理快樂山店，每一杯太平洋雨綜合豆都由他親手萃取。',
+          'Jacky cofundó Jacky & Cindy y dirige la barra de Mount Pleasant, donde prepara a mano cada espresso de la mezcla Pacific Rain.',
+        ),
+        highlights: [
+          { text: L('Co-founder', '共同創辦人', 'Cofundador') },
+          { text: L('Pour-over & espresso', '手沖與義式', 'Filtrado y espresso') },
+          { text: L('Pacific Rain blend', '太平洋雨綜合豆', 'Mezcla Pacific Rain') },
+        ],
+      },
+    ],
     pages: [
       {
         id: 'p-home',
@@ -866,6 +939,10 @@ export const coffeeSeed: ContentBundle = {
             ctaHref: '/listings?type=beans',
           },
           { blockType: 'spotlight', heading: L('This month at Jacky & Cindy', '本月推薦', 'Este mes en Jacky & Cindy'), variant: 'theme', limit: 8, fillWithFeatured: false },
+          {
+            blockType: 'team',
+            heading: L('Behind the bar', '吧台後的人', 'Detrás de la barra'),
+          },
           { blockType: 'listingGrid', heading: L('Fresh-roasted beans', '新鮮烘焙咖啡豆', 'Café recién tostado'), listingType: 'type-beans', limit: 4 },
           { blockType: 'listingGrid', heading: L('At the bar', '吧台飲品', 'En la barra'), listingType: 'type-drinks', limit: 4 },
           { blockType: 'listingGrid', heading: L('Collectibles & gear', '周邊與公仔', 'Coleccionables y accesorios'), listingType: 'type-merch', limit: 4 },

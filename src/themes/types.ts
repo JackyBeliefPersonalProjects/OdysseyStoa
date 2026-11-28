@@ -3,7 +3,7 @@ import type { PageContext } from '@/i18n/server'
 import type { SpotlightItem } from '@/lib/content'
 import type { DisplayField } from '@/lib/listing-display'
 import type { ContactPlacement } from '@/lib/contact-channels'
-import type { Listing, ListingType, Page } from '@/payload-types'
+import type { Listing, ListingType, Page, TeamMember } from '@/payload-types'
 
 type AnyBlock = NonNullable<Page['layout']>[number]
 export type BlockOf<T extends AnyBlock['blockType']> = Extract<AnyBlock, { blockType: T }>
@@ -38,6 +38,8 @@ export interface ThemeComponents {
   ListingCard: React.ComponentType<{ ctx: PageContext; listing: Listing; listingType?: ListingType | null }>
   ListingDetail: React.ComponentType<ListingDetailProps>
   ContactButtons: React.ComponentType<{ ctx: PageContext; placement?: ContactPlacement; compact?: boolean }>
+  /** The people at this branch (the "team" block). The first one is the lead. */
+  Team: React.ComponentType<{ ctx: PageContext; members: TeamMember[]; heading?: string | null; intro?: string | null }>
   /** Address, opening hours and directions (the "visit" block). */
   Visit: React.ComponentType<{ ctx: PageContext; heading?: string | null; note?: string | null }>
 }

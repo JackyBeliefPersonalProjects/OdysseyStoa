@@ -478,3 +478,148 @@
     padding: 14px 16px 16px;
   }
 }
+
+/* Team: an editorial portrait of whoever runs the bar. Roastery look by default. */
+.rst-team {
+  background:
+    radial-gradient(70% 90% at 100% 0%, rgba(217, 184, 143, 0.25), transparent 70%),
+    var(--bg);
+}
+.rst-team-intro {
+  max-width: 640px;
+  margin: -8px 0 32px;
+}
+.rst-team-lead {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: clamp(28px, 6vw, 80px);
+  align-items: center;
+}
+.rst-team-frame {
+  position: relative;
+  max-width: 440px;
+  width: 100%;
+  justify-self: center;
+}
+/* A print pinned to the wall with a strip of tape. */
+.rst-team-photo {
+  padding: 12px 12px 44px;
+  background: #fffdf8;
+  box-shadow: 0 24px 48px -28px var(--shadow), 0 2px 6px rgba(43, 29, 20, 0.12);
+  transform: rotate(-1.5deg);
+}
+.rst-team-photo img,
+.rst-team-photo .team-initial {
+  border-radius: 2px;
+}
+.rst-team .rst-team-photo.is-empty {
+  background: linear-gradient(160deg, #3a281c, var(--espresso)) content-box, #fffdf8;
+}
+.rst-team .rst-team-photo.is-empty .team-initial {
+  color: var(--crema);
+  font-style: italic;
+}
+.rst-team-frame::before {
+  content: '';
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  z-index: 1;
+  width: 120px;
+  height: 30px;
+  transform: translateX(-50%) rotate(2deg);
+  background: rgba(217, 184, 143, 0.75);
+  box-shadow: 0 1px 2px rgba(43, 29, 20, 0.15);
+}
+.rst-team-sign {
+  display: none;
+}
+.rst-team-name {
+  margin: 0 0 20px;
+  font-family: var(--font-heading);
+  font-size: clamp(2.4rem, 5.5vw, 4rem);
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+.rst-team-quote {
+  position: relative;
+  margin: 0 0 20px;
+  padding: 0 0 0 28px;
+  border-left: 3px solid var(--accent);
+  font-family: var(--font-heading);
+  font-style: italic;
+  font-size: clamp(1.15rem, 2vw, 1.4rem);
+  line-height: 1.45;
+}
+.rst-team-quote p {
+  margin: 0;
+}
+.rst-team-bio {
+  margin: 0 0 22px;
+  color: var(--muted);
+  max-width: 560px;
+  line-height: 1.7;
+}
+.rst-team-highlights {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 26px;
+  padding: 0;
+  list-style: none;
+}
+.rst-team-highlights li {
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: var(--chip-bg);
+  color: var(--chip-fg);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+.rst-team-signature {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-style: italic;
+  font-size: 1.6rem;
+  color: var(--accent);
+  opacity: 0.75;
+}
+.rst-team-signature::before {
+  content: '— ';
+}
+.rst-team-more {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 24px;
+  margin-top: 56px;
+}
+.rst-team-card {
+  display: grid;
+  grid-template-columns: 88px 1fr;
+  gap: 16px;
+  align-items: center;
+}
+.rst-team-card .team-portrait {
+  border-radius: 50%;
+  aspect-ratio: 1 / 1;
+}
+.rst-team-card .team-initial {
+  font-size: 2.4rem;
+}
+.rst-team-card h3 {
+  margin: 0 0 2px;
+  font-size: 1.15rem;
+}
+.rst-team-card p {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+@media (max-width: 760px) {
+  .rst-team-lead {
+    grid-template-columns: 1fr;
+  }
+  .rst-team-frame {
+    max-width: 340px;
+  }
+}

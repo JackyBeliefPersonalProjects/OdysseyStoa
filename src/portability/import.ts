@@ -23,7 +23,7 @@ export interface ImportReport {
 }
 
 /** Import order: what is referenced comes first. Anything else follows in bundle order. */
-const ORDER = ['media', 'branches', 'listing-types', 'categories', 'listings', 'pages', 'spotlights', 'inquiries']
+const ORDER = ['media', 'branches', 'listing-types', 'categories', 'listings', 'pages', 'spotlights', 'team-members', 'inquiries']
 
 /** Upgrade older bundle layouts here when BUNDLE_VERSION changes. */
 const upgrade = (bundle: ContentBundle): ContentBundle => {

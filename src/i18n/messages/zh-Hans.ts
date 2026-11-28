@@ -16,6 +16,7 @@ export const zhHans: Messages = {
   'common.no': '否',
   'home.tip': '提示：在后台创建 URL 别名为“home”的页面即可设计首页。',
   'spotlight.heading': '精选推荐',
+  'team.heading': '团队风采',
   'detail.interested': '感兴趣？欢迎联系我们',
   'detail.orDirect': '或直接联系：',
   'inquiry.heading': '在线咨询',

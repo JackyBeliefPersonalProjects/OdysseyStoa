@@ -72,6 +72,7 @@ export interface Config {
     categories: Category;
     pages: Page;
     spotlights: Spotlight;
+    'team-members': TeamMember;
     branches: Branch;
     inquiries: Inquiry;
     media: Media;
@@ -88,6 +89,7 @@ export interface Config {
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
     pages: PagesSelect<false> | PagesSelect<true>;
     spotlights: SpotlightsSelect<false> | SpotlightsSelect<true>;
+    'team-members': TeamMembersSelect<false> | TeamMembersSelect<true>;
     branches: BranchesSelect<false> | BranchesSelect<true>;
     inquiries: InquiriesSelect<false> | InquiriesSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
@@ -438,6 +440,14 @@ export interface Page {
             blockType: 'spotlight';
           }
         | {
+            heading?: string | null;
+            intro?: string | null;
+            limit?: number | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'team';
+          }
+        | {
             body: {
               root: {
                 type: string;
@@ -545,6 +555,38 @@ export interface Spotlight {
   createdAt: string;
 }
 /**
+ * People shown in the "Team" block on your pages. Lower order shows first; the first person is shown largest.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "team-members".
+ */
+export interface TeamMember {
+  id: number;
+  name: string;
+  role?: string | null;
+  /**
+   * No photo: their initial is shown instead.
+   */
+  photo?: (number | null) | Media;
+  photoFocus?: ('top' | 'center' | 'bottom') | null;
+  bio?: string | null;
+  quote?: string | null;
+  highlights?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Leave empty to show it at every branch.
+   */
+  branches?: (number | Branch)[] | null;
+  active?: boolean | null;
+  order?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "inquiries".
  */
@@ -633,6 +675,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'spotlights';
         value: number | Spotlight;
+      } | null)
+    | ({
+        relationTo: 'team-members';
+        value: number | TeamMember;
       } | null)
     | ({
         relationTo: 'branches';
@@ -804,6 +850,15 @@ export interface PagesSelect<T extends boolean = true> {
               id?: T;
               blockName?: T;
             };
+        team?:
+          | T
+          | {
+              heading?: T;
+              intro?: T;
+              limit?: T;
+              id?: T;
+              blockName?: T;
+            };
         content?:
           | T
           | {
@@ -886,6 +941,29 @@ export interface SpotlightsSelect<T extends boolean = true> {
   order?: T;
   startsAt?: T;
   endsAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "team-members_select".
+ */
+export interface TeamMembersSelect<T extends boolean = true> {
+  name?: T;
+  role?: T;
+  photo?: T;
+  photoFocus?: T;
+  bio?: T;
+  quote?: T;
+  highlights?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
+  branches?: T;
+  active?: T;
+  order?: T;
   updatedAt?: T;
   createdAt?: T;
 }

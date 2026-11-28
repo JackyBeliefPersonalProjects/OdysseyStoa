@@ -15,6 +15,7 @@ export const en = {
   'common.no': 'No',
   'home.tip': 'Tip: create a page with the slug "home" in the admin to design this page.',
   'spotlight.heading': 'Highlights',
+  'team.heading': 'Meet the team',
   'detail.interested': 'Interested? Get in touch',
   'detail.orDirect': 'Or reach us directly:',
   'inquiry.heading': 'Send an inquiry',

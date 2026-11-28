@@ -140,3 +140,85 @@
     font-size: 0.9rem;
   }
 }
+
+/* Team: a night portrait in a neon frame, with a vertical "proprietor" shop sign. */
+.theme-harbour .rst-team {
+  background:
+    radial-gradient(50% 70% at 0% 30%, rgba(255, 79, 139, 0.16), transparent 70%),
+    radial-gradient(45% 60% at 100% 90%, rgba(63, 227, 212, 0.12), transparent 70%),
+    var(--bg);
+}
+.theme-harbour .rst-team-frame::before {
+  display: none;
+}
+.theme-harbour .rst-team-photo {
+  padding: 0;
+  background: none;
+  transform: none;
+  border: 2px solid var(--neon-pink);
+  border-radius: 4px;
+  box-shadow: 0 0 0 6px rgba(255, 79, 139, 0.1), 0 0 36px rgba(255, 79, 139, 0.45), 0 0 90px rgba(63, 227, 212, 0.15);
+}
+.theme-harbour .rst-team-photo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent 55%, rgba(13, 19, 23, 0.55));
+}
+.theme-harbour .rst-team-photo.is-empty {
+  background: radial-gradient(circle at 50% 40%, rgba(255, 79, 139, 0.25), var(--surface) 70%);
+}
+.theme-harbour .rst-team-photo.is-empty .team-initial {
+  color: var(--neon-pink);
+  text-shadow: 0 0 12px var(--neon-pink), 0 0 30px rgba(255, 79, 139, 0.6);
+}
+.theme-harbour .rst-team-sign {
+  display: block;
+  position: absolute;
+  top: 28px;
+  left: -16px;
+  z-index: 1;
+  writing-mode: vertical-rl;
+  padding: 14px 8px;
+  border: 2px solid var(--neon-cyan);
+  border-radius: 4px;
+  background: rgba(7, 11, 13, 0.85);
+  color: var(--neon-cyan);
+  font-family: 'Noto Serif TC', serif;
+  font-weight: 900;
+  font-size: 1.05rem;
+  letter-spacing: 0.1em;
+  text-shadow: 0 0 6px var(--neon-cyan), 0 0 18px rgba(63, 227, 212, 0.6);
+  box-shadow: 0 0 18px rgba(63, 227, 212, 0.45);
+}
+.theme-harbour .rst-team-sign::before {
+  content: '主 理 人';
+}
+.theme-harbour .rst-team-name {
+  font-style: italic;
+  color: #fff;
+  text-shadow: 0 0 18px rgba(255, 79, 139, 0.55);
+}
+.theme-harbour .rst-team-quote {
+  border-left-color: var(--neon-cyan);
+  box-shadow: -6px 0 14px -8px var(--neon-cyan);
+}
+.theme-harbour .rst-team-highlights li {
+  border: 1px solid rgba(63, 227, 212, 0.4);
+}
+.theme-harbour .rst-team-signature {
+  color: var(--neon-pink);
+  text-shadow: 0 0 10px rgba(255, 79, 139, 0.6);
+}
+.theme-harbour .rst-team-card .team-portrait {
+  border: 2px solid var(--neon-pink);
+  box-shadow: 0 0 16px rgba(255, 79, 139, 0.45);
+}
+
+@media (max-width: 760px) {
+  .theme-harbour .rst-team-sign {
+    left: 8px;
+    font-size: 0.9rem;
+  }
+}

@@ -2,7 +2,7 @@ import { draftMode } from 'next/headers'
 import type { CollectionSlug, Where } from 'payload'
 import { cache } from 'react'
 import { DEFAULT_LOCALE, type Locale } from '@/i18n/config'
-import type { Branch, Listing, Media } from '@/payload-types'
+import type { Branch, Listing, Media, TeamMember } from '@/payload-types'
 import { availableAt } from './branches'
 import { asMedia, getPayloadClient } from './payload'
 
@@ -150,4 +150,19 @@ export async function getSpotlightItems(opts: { locale: Locale; limit: number; f
     }
   }
   return items
+}
+
+/** Active team members who work at the branch being viewed (or at every branch), in order. */
+export async function getTeamMembers(opts: { locale: Locale; limit: number; branch?: Branch | null }): Promise<TeamMember[]> {
+  const payload = await getPayloadClient()
+  const { docs } = await payload.find({
+    collection: 'team-members',
+    where: { active: { equals: true } },
+    sort: ['order', 'createdAt'],
+    limit: opts.branch ? opts.limit * 4 : opts.limit,
+    depth: 1,
+    locale: opts.locale,
+    overrideAccess: false,
+  })
+  return docs.filter((m) => availableAt(m.branches, opts.branch ?? null)).slice(0, opts.limit)
 }

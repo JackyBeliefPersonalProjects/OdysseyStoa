@@ -92,6 +92,17 @@ export const SpotlightBlock: Block = {
   ],
 }
 
+/** The people behind the counter, from Content → Team, for the branch being viewed. */
+export const TeamBlock: Block = {
+  slug: 'team',
+  labels: { singular: t('Team (meet the people)', '团队风采'), plural: t('Team', '团队风采') },
+  fields: [
+    { name: 'heading', type: 'text', localized: true, label: t('Heading', '标题') },
+    { name: 'intro', type: 'textarea', localized: true, label: t('Intro', '说明') },
+    { name: 'limit', type: 'number', defaultValue: 4, min: 1, max: 12, label: t('How many people', '人数') },
+  ],
+}
+
 export const ContactButtonsBlock: Block = {
   slug: 'contactButtons',
   labels: { singular: t('Contact buttons', '联系按钮'), plural: t('Contact buttons', '联系按钮') },
@@ -105,6 +116,7 @@ export const ContactButtonsBlock: Block = {
 export const blocks: Block[] = [
   HeroBlock,
   SpotlightBlock,
+  TeamBlock,
   ContentBlock,
   ListingGridBlock,
   CallToActionBlock,
