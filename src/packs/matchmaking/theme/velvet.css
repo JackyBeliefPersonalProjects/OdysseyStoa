@@ -1,0 +1,130 @@
+/* Velvet: a luxury night club. Black velvet, gold leaf, champagne light and thin Art Deco lines. */
+.theme-velvet {
+  --bg: #0b0809;
+  --surface: #141011;
+  --text: #f3e9dc;
+  --muted: #b4a493;
+  --border: rgba(212, 175, 106, 0.22);
+  --accent: #d4af6a;
+  --accent-contrast: #160f07;
+  --font-heading: 'Cormorant Garamond', 'Noto Serif TC', 'Songti TC', Georgia, serif;
+  --font-body:
+    'Jost', system-ui, -apple-system, 'Segoe UI', 'PingFang TC', 'Noto Sans TC', sans-serif;
+  --header-bg: rgba(11, 8, 9, 0.86);
+  --glow-1: rgba(212, 175, 106, 0.26);
+  --glow-2: rgba(128, 22, 56, 0.5);
+  --chip-bg: rgba(212, 175, 106, 0.08);
+  --chip-fg: #e9d9bd;
+  --chip-border: rgba(212, 175, 106, 0.28);
+  --veil: linear-gradient(
+    90deg,
+    rgba(8, 5, 6, 0.9) 0%,
+    rgba(8, 5, 6, 0.55) 55%,
+    rgba(8, 5, 6, 0.15) 100%
+  );
+  --stage-bg: linear-gradient(180deg, #0e0a0b, #160c10 60%, #0b0809);
+  --gate-bg: rgba(6, 4, 5, 0.94);
+  --gate-card: linear-gradient(180deg, #19120f, #0e0a0b);
+  --footer-bg: #070506;
+  --footer-fg: #eadfcf;
+  --footer-dim: #9b8c7c;
+  --card-hover-shadow: rgba(212, 175, 106, 0.28);
+  --input-bg: #0f0b0c;
+  --heading-spacing: 0.01em;
+  background:
+    radial-gradient(60% 40% at 50% 0%, rgba(128, 22, 56, 0.18), transparent 70%), var(--bg);
+}
+.theme-velvet h2 {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 500;
+}
+/* Gold rule under section headings, like the trim on a club door. */
+.theme-velvet .section h2::after {
+  content: '';
+  display: block;
+  width: 72px;
+  height: 1px;
+  margin-top: 16px;
+  background: linear-gradient(90deg, var(--accent), transparent);
+}
+.theme-velvet .mm-gate h2::after,
+.theme-velvet .mm-subhead::after {
+  display: none;
+}
+.theme-velvet .button {
+  background: linear-gradient(135deg, #f1d79b, #c9a053 55%, #a37a33);
+  color: var(--accent-contrast);
+  box-shadow: 0 10px 30px -12px rgba(212, 175, 106, 0.7);
+  text-transform: uppercase;
+  font-size: 0.85rem;
+  letter-spacing: 0.16em;
+}
+.theme-velvet .mm-ghost {
+  color: var(--accent) !important;
+}
+.theme-velvet .brand {
+  font-family: var(--font-heading);
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  font-size: 1.35rem;
+  color: var(--accent);
+}
+.theme-velvet .mm-hero h1 {
+  font-weight: 500;
+  text-shadow: 0 2px 40px rgba(0, 0, 0, 0.6);
+}
+.theme-velvet .mm-hero h1::first-line {
+  color: #fff7e6;
+}
+.theme-velvet .mm-hero::after {
+  /* Art Deco fan in the corner */
+  content: '';
+  position: absolute;
+  right: -120px;
+  bottom: -120px;
+  width: 420px;
+  height: 420px;
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    from 180deg,
+    rgba(212, 175, 106, 0.18) 0deg 1deg,
+    transparent 1deg 10deg
+  );
+  mask: radial-gradient(circle, transparent 38%, #000 39%, #000 70%, transparent 71%);
+  pointer-events: none;
+}
+.theme-velvet .mm-card,
+.theme-velvet .mm-spot {
+  border-color: rgba(212, 175, 106, 0.25);
+}
+.theme-velvet .mm-card:hover {
+  border-color: rgba(212, 175, 106, 0.6);
+}
+.theme-velvet .mm-card-name h3,
+.theme-velvet .mm-spot-caption h3 {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.theme-velvet .mm-spotlight {
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+.theme-velvet .mm-spot-badge {
+  background: linear-gradient(135deg, #f1d79b, #c9a053);
+}
+.theme-velvet .mm-team-card {
+  background: linear-gradient(180deg, #161112, #0e0a0b);
+}
+.theme-velvet .cta {
+  background:
+    radial-gradient(60% 120% at 50% 0%, rgba(128, 22, 56, 0.35), transparent 70%), #0e0a0b;
+  border-color: var(--border);
+}
+.theme-velvet .lang-switch ul {
+  background: #141011;
+}
+.theme-velvet .contact-button {
+  border-color: var(--border);
+}

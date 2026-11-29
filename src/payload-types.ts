@@ -341,7 +341,7 @@ export interface Branch {
   /**
    * Empty = the site theme. Switching branch switches the whole look.
    */
-  theme?: ('classic' | 'midnight' | 'roastery' | 'harbour' | 'cedar') | null;
+  theme?: ('classic' | 'midnight' | 'roastery' | 'harbour' | 'cedar' | 'velvet' | 'candlelight') | null;
   headline?: string | null;
   intro?: string | null;
   heroImage?: (number | null) | Media;
@@ -1165,7 +1165,7 @@ export interface Site {
    */
   siteUrl?: string | null;
   languages?: ('zh-Hant' | 'zh-Hans' | 'es' | 'ko' | 'ru')[] | null;
-  theme: 'classic' | 'midnight' | 'roastery' | 'harbour' | 'cedar';
+  theme: 'classic' | 'midnight' | 'roastery' | 'harbour' | 'cedar' | 'velvet' | 'candlelight';
   /**
    * Hex value, e.g. #1f4d3a
    */
