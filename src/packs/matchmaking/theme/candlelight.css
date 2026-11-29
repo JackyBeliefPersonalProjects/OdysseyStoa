@@ -1,0 +1,136 @@
+/* Candlelight: warm and intimate. Blush paper, rose and amber light, soft glows, flowing italics. */
+.theme-candlelight {
+  --bg: #f8ebe3;
+  --surface: #fff8f3;
+  --text: #3b1e22;
+  --muted: #8a6560;
+  --border: #ecd3c8;
+  --accent: #b93a4f;
+  --accent-contrast: #ffffff;
+  --radius: 24px;
+  --font-heading: 'Playfair Display', 'Noto Serif TC', 'Songti TC', Georgia, serif;
+  --font-body:
+    'Manrope', system-ui, -apple-system, 'Segoe UI', 'PingFang TC', 'Noto Sans TC', sans-serif;
+  --header-bg: rgba(248, 235, 227, 0.88);
+  --glow-1: rgba(255, 170, 90, 0.45);
+  --glow-2: rgba(205, 60, 90, 0.42);
+  --chip-bg: #f6dfd4;
+  --chip-fg: #7a3440;
+  --chip-border: transparent;
+  --veil: linear-gradient(
+    90deg,
+    rgba(58, 12, 22, 0.88) 0%,
+    rgba(120, 30, 45, 0.5) 55%,
+    rgba(240, 140, 80, 0.12) 100%
+  );
+  --hero-filter: sepia(0.35) saturate(1.35) hue-rotate(-12deg);
+  --stage-bg: linear-gradient(160deg, #3f1019 0%, #7d2433 52%, #b8603f 100%);
+  --stage-fg: #fff1e8;
+  --gate-bg: rgba(48, 12, 20, 0.9);
+  --gate-card: #fff6f0;
+  --footer-bg: #2a0f14;
+  --footer-fg: #f8e6dc;
+  --footer-dim: #c9a79c;
+  --footer-accent: #f0a868;
+  --card-shadow: 0 24px 50px -30px rgba(120, 30, 45, 0.55);
+  --card-hover-shadow: rgba(185, 58, 79, 0.45);
+  --detail-shadow: rgba(120, 30, 45, 0.6);
+  --verified-bg: rgba(255, 248, 243, 0.9);
+  --verified-fg: #7a3440;
+  --eyebrow-color: #c0563f;
+  background:
+    radial-gradient(50% 35% at 100% 0%, rgba(255, 170, 90, 0.22), transparent 70%),
+    radial-gradient(45% 30% at 0% 30%, rgba(205, 60, 90, 0.12), transparent 70%), var(--bg);
+}
+.theme-candlelight h1,
+.theme-candlelight h2 {
+  font-style: italic;
+  font-weight: 500;
+}
+.theme-candlelight .button {
+  background: linear-gradient(120deg, #b93a4f, #d9644c 60%, #eb9a5b);
+  color: #fff;
+  box-shadow: 0 14px 34px -14px rgba(185, 58, 79, 0.8);
+}
+.theme-candlelight .mm-ghost {
+  color: var(--accent) !important;
+}
+.theme-candlelight .brand {
+  font-family: var(--font-heading);
+  font-style: italic;
+  color: var(--accent);
+}
+.theme-candlelight .mm-hero h1 {
+  text-shadow: 0 4px 40px rgba(60, 10, 20, 0.5);
+}
+.theme-candlelight .mm-hero::after {
+  /* Candle glow drifting up from the bottom edge */
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -40%;
+  width: 90%;
+  height: 80%;
+  transform: translateX(-30%);
+  background: radial-gradient(closest-side, rgba(255, 180, 100, 0.35), transparent);
+  pointer-events: none;
+  z-index: -1;
+}
+.theme-candlelight .mm-promises li::before {
+  border-radius: 50%;
+  transform: none;
+  background: #f5b26b;
+  box-shadow: 0 0 14px #f5b26b;
+}
+.theme-candlelight .mm-card {
+  border: 0;
+}
+.theme-candlelight .mm-card-name h3,
+.theme-candlelight .mm-spot-caption h3 {
+  font-style: italic;
+}
+.theme-candlelight .mm-spotlight {
+  --surface: rgba(255, 240, 230, 0.08);
+  --border: rgba(255, 220, 200, 0.2);
+  --muted: rgba(255, 238, 228, 0.78);
+  --accent: #f5b26b;
+  --accent-contrast: #3f1019;
+  --eyebrow-color: #f5b26b;
+}
+.theme-candlelight .mm-spotlight .autoscroll-dot {
+  background: rgba(255, 240, 230, 0.35);
+}
+.theme-candlelight .mm-spot {
+  backdrop-filter: blur(6px);
+}
+.theme-candlelight .mm-team-card {
+  background: linear-gradient(180deg, #fff8f3, #fbe8de);
+  border: 0;
+  box-shadow: var(--card-shadow);
+}
+.theme-candlelight .mm-team-card .team-portrait {
+  box-shadow:
+    0 0 0 4px #fff8f3,
+    0 0 0 5px #e9a38a,
+    0 0 40px rgba(255, 170, 90, 0.5);
+}
+.theme-candlelight .cta {
+  background: linear-gradient(160deg, #3f1019, #7d2433 60%, #b8603f);
+  color: #fff1e8;
+  border: 0;
+}
+.theme-candlelight .cta .lead {
+  color: rgba(255, 238, 228, 0.82);
+}
+.theme-candlelight .cta .button {
+  background: #fff1e8;
+  color: #7d2433;
+}
+.theme-candlelight .mm-gate-card {
+  border: 0;
+}
+.theme-candlelight .mm-footer {
+  border-top: 0;
+  background:
+    radial-gradient(60% 80% at 80% 0%, rgba(185, 58, 79, 0.35), transparent 70%), var(--footer-bg);
+}
