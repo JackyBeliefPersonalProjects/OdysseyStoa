@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { localeFromPrefix } from '@/i18n/config'
 import { BRANCH_COOKIE, BRANCH_HEADER, BRANCH_PARAM, LOCATIONS_PATH, isBranchSlug } from '@/lib/branches-shared'
+import { THEME_COOKIE, THEME_PARAM, isThemeId, themePreviewEnabled } from '@/lib/theme-preview'
 
 /**
  * Language routing. Front-end pages live under `app/(frontend)/[locale]/`:
@@ -11,7 +12,9 @@ import { BRANCH_COOKIE, BRANCH_HEADER, BRANCH_PARAM, LOCATIONS_PATH, isBranchSlu
  * `getPageContext()` because those settings live in the database.
  *
  * Branches: `?branch=<slug>` remembers the visitor's branch in a cookie and redirects to the
- * clean URL; `/locations/<slug>` always shows that branch. The choice is passed on in
+ * clean URL; `/locations/<slug>` always shows that branch.
+ *
+ * Theme preview: `?theme=<id>` works the same way (see src/lib/theme-preview.ts). The choice is passed on in
  * `x-ostoa-branch`; unknown slugs fall back to the main location in `getPageContext()`.
  */
 const YEAR = 60 * 60 * 24 * 365
@@ -20,6 +23,17 @@ export function proxy(req: NextRequest) {
   const { pathname, search } = req.nextUrl
   const segments = pathname.split('/')
   const first = segments[1]
+
+  // Theme preview link (?theme=<id>): remember it in a cookie and go to the clean URL.
+  const look = req.nextUrl.searchParams.get(THEME_PARAM)
+  if (look !== null && themePreviewEnabled()) {
+    const url = req.nextUrl.clone()
+    url.searchParams.delete(THEME_PARAM)
+    const res = NextResponse.redirect(url, 303)
+    if (isThemeId(look)) res.cookies.set(THEME_COOKIE, look, { path: '/', sameSite: 'lax' })
+    else res.cookies.delete(THEME_COOKIE)
+    return res
+  }
 
   const picked = req.nextUrl.searchParams.get(BRANCH_PARAM)
   if (picked !== null) {
