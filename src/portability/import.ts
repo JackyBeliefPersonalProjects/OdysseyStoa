@@ -60,7 +60,9 @@ export const importBundle = async (payload: Payload, input: ContentBundle, opts:
     if (!totalDocs) continue
     if (!opts.replace) throw new Error(`"${slug}" already has ${totalDocs} document(s). Import into an empty site, or use replace.`)
     log(`Deleting ${totalDocs} existing ${slug}`)
-    await payload.delete({ collection: slug as CollectionSlug, where: { id: { exists: true } }, overrideAccess: true, context: ctx })
+    const { errors } = await payload.delete({ collection: slug as CollectionSlug, where: { id: { exists: true } }, overrideAccess: true, context: ctx })
+    // Stop rather than import next to leftovers (duplicate slugs, dropped references).
+    if (errors.length) throw new Error(`Could not delete ${errors.length} existing ${slug}: ${errors[0].message}`)
   }
 
   const idMap = new Map<string, Map<string, string | number>>()
