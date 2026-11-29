@@ -78,7 +78,7 @@ export const coffeeSeed: ContentBundle = {
       media('m-duo', 'beans-duo.jpg', 'Bag of Duo house blend coffee', 'Duo 招牌綜合豆包裝', 'Bolsa de la mezcla de la casa Duo'),
       media('m-decaf', 'beans-decaf.jpg', 'Bag of sugarcane decaf coffee', '甘蔗低因咖啡豆包裝', 'Bolsa de café descafeinado de caña'),
       media('m-bear', 'merch-bear.jpg', 'Barista Bear figure with a tiny cup', '手持小咖啡杯的咖啡師小熊公仔', 'Figura del Oso Barista con una tacita'),
-      media('m-mug', 'merch-mug.jpg', 'Stoneware mug with the Jacky & Cindy logo', '印有 Jacky & Cindy 標誌的陶瓷馬克杯', 'Taza de gres con el logo de Jacky & Cindy'),
+      media('m-mug', 'merch-mug.jpg', 'Speckled cream stoneware mug with a stamped J&C mark', '帶有 J&C 壓印的斑點奶油色陶瓷馬克杯', 'Taza de gres de color crema moteado con la marca J&C estampada'),
       media('m-oat', 'drink-oat-latte.jpg', 'Oat milk latte with a heart', '拉花燕麥拿鐵', 'Latte de avena con corazón'),
       media('m-sesame', 'drink-sesame-latte.jpg', 'Black sesame latte in a dark cup', '黑色杯中的黑芝麻拿鐵', 'Latte de sésamo negro en taza oscura'),
       media('m-cortado', 'drink-cortado.jpg', 'Cortado in a small glass', '小玻璃杯裝的 Cortado', 'Cortado en vaso pequeño'),
