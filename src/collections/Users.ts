@@ -1,14 +1,15 @@
 import type { CollectionConfig } from 'payload'
-import { hasRole, isAdmin, isAdminField } from '@/access'
+import { hasRole, hiddenFromOwner, isAdmin, isAdminField } from '@/access'
 import { t } from '@/lib/i18n'
+import { GROUP_MORE } from '@/lib/admin-groups'
 
 export const Users: CollectionConfig = {
   slug: 'users',
   labels: { singular: t('User', '用户'), plural: t('Users', '用户') },
-  admin: { useAsTitle: 'email', group: t('Settings', '设置') },
+  admin: { useAsTitle: 'email', group: GROUP_MORE, hidden: hiddenFromOwner },
   auth: true,
   access: {
-    // Admins manage everyone; editors can read and update themselves only.
+    // Admins manage everyone; shop owners ("editor") can read and update themselves only.
     read: ({ req }) => (hasRole(req.user, 'admin') ? true : req.user ? { id: { equals: req.user.id } } : false),
     update: ({ req }) => (hasRole(req.user, 'admin') ? true : req.user ? { id: { equals: req.user.id } } : false),
     create: isAdmin,
@@ -26,8 +27,9 @@ export const Users: CollectionConfig = {
       saveToJWT: true,
       access: { create: isAdminField, update: isAdminField },
       options: [
-        { label: t('Admin', '管理员'), value: 'admin' },
-        { label: t('Editor', '编辑'), value: 'editor' },
+        { label: t('Admin (site builder)', '管理员（建站方）'), value: 'admin' },
+        // Stored as "editor" so existing accounts keep working.
+        { label: t('Shop owner', '店主'), value: 'editor' },
       ],
     },
   ],

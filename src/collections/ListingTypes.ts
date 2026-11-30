@@ -1,7 +1,8 @@
 import type { CollectionConfig } from 'payload'
-import { anyone, isAdmin } from '@/access'
+import { anyone, hiddenFromOwner, isAdmin } from '@/access'
 import { slugField } from '@/fields/slug'
 import { t } from '@/lib/i18n'
+import { GROUP_MORE } from '@/lib/admin-groups'
 import type { ListingFieldRegistry } from '@/listing-fields/registry'
 
 /**
@@ -18,7 +19,8 @@ export const createListingTypes = (registry: ListingFieldRegistry): CollectionCo
     labels: { singular: t('Listing type', '条目类型'), plural: t('Listing types', '条目类型') },
     admin: {
       useAsTitle: 'title',
-      group: t('Catalog', '目录'),
+      group: GROUP_MORE,
+      hidden: hiddenFromOwner,
       description: t(
         'Define what you list (products, services, properties…) and the custom fields each one has.',
         '定义你要展示的内容类型（商品、服务、房源……）以及每种类型的自定义字段。',

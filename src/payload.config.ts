@@ -18,12 +18,15 @@ import { TeamMembers } from './collections/TeamMembers'
 import { createBranches } from './collections/Branches'
 import { Users } from './collections/Users'
 import { createSite } from './globals/Site'
+import { createWording } from './globals/Wording'
 import { DEFAULT_LOCALE, LOCALE_META, SUPPORTED_LOCALES } from './i18n/config'
 import { databaseAdapter } from './lib/db'
 import { emailAdapter } from './lib/email'
 import { odyssey } from './odyssey'
 import { portabilityEndpoints } from './portability/endpoints'
 import { onInit } from './lib/on-init'
+import { activePack } from './packs'
+import { seoForAdminsOnly } from './lib/seo-admin-only'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -37,6 +40,10 @@ export default buildConfig({
     user: Users.slug,
     importMap: { baseDir: path.resolve(dirname) },
     meta: { titleSuffix: ' · OdysseyStoa' },
+    components: {
+      // Big shortcut buttons for the things a shop owner does every week.
+      beforeDashboard: ['@/components/admin/OwnerHome#OwnerHome'],
+    },
   },
   i18n: {
     supportedLanguages: { en, zh },
@@ -50,19 +57,20 @@ export default buildConfig({
     fallback: true,
   },
   collections: [
-    createListings(odyssey.listingFieldTypes),
-    createListingTypes(odyssey.listingFieldTypes),
-    Categories,
-    createPages(odyssey.blocks),
+    // Menu order: day-to-day work first, shop info next, the site's structure last.
+    createListings(odyssey.listingFieldTypes, activePack.listingLabels),
     Spotlights,
-    TeamMembers,
-    createBranches(odyssey.themes),
     Inquiries,
+    createBranches(odyssey.themes),
+    TeamMembers,
+    Categories,
     Media,
+    createPages(odyssey.blocks),
+    createListingTypes(odyssey.listingFieldTypes),
     Users,
     ...odyssey.collections,
   ],
-  globals: [createSite(odyssey.themes, odyssey.defaultTheme), ...odyssey.globals],
+  globals: [createSite(odyssey.themes, odyssey.defaultTheme), createWording(), ...odyssey.globals],
   endpoints: portabilityEndpoints,
   onInit,
   editor: lexicalEditor(),
@@ -79,6 +87,7 @@ export default buildConfig({
       generateTitle: ({ doc }) => (doc as { title?: string })?.title ?? '',
       generateDescription: ({ doc }) => (doc as { summary?: string })?.summary ?? '',
     }),
+    seoForAdminsOnly,
     ...odyssey.plugins,
   ],
 })

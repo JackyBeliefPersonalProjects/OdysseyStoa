@@ -33,6 +33,7 @@ export const matchmakingPack = definePack({
     },
   ],
   defaultTheme: 'velvet',
+  listingLabels: { singular: { en: 'Member', zh: '会员资料' }, plural: { en: 'Members', zh: '会员资料' } },
   suggestedLocales: ['zh-Hant', 'es'],
   messages: matchmakingMessages,
   seed: matchmakingSeed,
