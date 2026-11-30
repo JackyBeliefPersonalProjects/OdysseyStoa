@@ -110,9 +110,11 @@ export interface Config {
     | ('en' | 'zh-Hant' | 'zh-Hans' | 'es' | 'ko' | 'ru')[];
   globals: {
     site: Site;
+    wording: Wording;
   };
   globalsSelect: {
     site: SiteSelect<false> | SiteSelect<true>;
+    wording: WordingSelect<false> | WordingSelect<true>;
   };
   locale: 'en' | 'zh-Hant' | 'zh-Hans' | 'es' | 'ko' | 'ru';
   widgets: {
@@ -498,7 +500,7 @@ export interface TeamMember {
   createdAt: string;
 }
 /**
- * The page with slug "home" is used as the homepage.
+ * The page with slug "home" is the homepage. Change the words and pictures of each section here.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "pages".
@@ -1256,6 +1258,26 @@ export interface Site {
   createdAt?: string | null;
 }
 /**
+ * Buttons, form text and headings that are built into the site. Leave a box empty to keep the built-in text (shown in grey).
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "wording".
+ */
+export interface Wording {
+  id: number;
+  texts?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "site_select".
  */
@@ -1314,6 +1336,16 @@ export interface SiteSelect<T extends boolean = true> {
   metaTitle?: T;
   metaDescription?: T;
   ogImage?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "wording_select".
+ */
+export interface WordingSelect<T extends boolean = true> {
+  texts?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

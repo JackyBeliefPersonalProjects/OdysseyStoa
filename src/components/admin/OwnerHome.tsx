@@ -16,6 +16,10 @@ const words = {
     spotlightHint: 'The big row at the top of the home page',
     hours: 'Hours, address and contact',
     hoursHint: 'Opening hours, phone, WhatsApp, WeChat…',
+    pages: 'Home page text',
+    pagesHint: 'Headings, text and pictures of the home page',
+    wording: 'Buttons and form text',
+    wordingHint: 'Send button, thank-you message, "sold out"…',
     team: 'Team',
     teamHint: 'Photos and bios of your people',
     view: 'Open my website',
@@ -31,6 +35,10 @@ const words = {
     spotlightHint: '首页最显眼的那一排',
     hours: '营业时间、地址和联系方式',
     hoursHint: '营业时间、电话、WhatsApp、微信等',
+    pages: '首页文字',
+    pagesHint: '首页各区块的标题、文字和图片',
+    wording: '按钮和提示文字',
+    wordingHint: '发送按钮、感谢语、「售罄」字样等',
     team: '团队风采',
     teamHint: '店长和员工的照片与介绍',
     view: '打开我的网站',
@@ -76,6 +84,8 @@ export async function OwnerHome({ payload, i18n, user }: Props) {
       icon: '⌚',
     },
     { href: `${admin}/collections/team-members`, title: s.team, hint: s.teamHint, icon: '☺' },
+    { href: `${admin}/collections/pages`, title: s.pages, hint: s.pagesHint, icon: '▤' },
+    { href: `${admin}/globals/wording`, title: s.wording, hint: s.wordingHint, icon: 'Aa' },
   ]
 
   return (

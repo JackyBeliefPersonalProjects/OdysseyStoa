@@ -18,6 +18,7 @@ import { TeamMembers } from './collections/TeamMembers'
 import { createBranches } from './collections/Branches'
 import { Users } from './collections/Users'
 import { createSite } from './globals/Site'
+import { createWording } from './globals/Wording'
 import { DEFAULT_LOCALE, LOCALE_META, SUPPORTED_LOCALES } from './i18n/config'
 import { databaseAdapter } from './lib/db'
 import { emailAdapter } from './lib/email'
@@ -69,7 +70,7 @@ export default buildConfig({
     Users,
     ...odyssey.collections,
   ],
-  globals: [createSite(odyssey.themes, odyssey.defaultTheme), ...odyssey.globals],
+  globals: [createSite(odyssey.themes, odyssey.defaultTheme), createWording(), ...odyssey.globals],
   endpoints: portabilityEndpoints,
   onInit,
   editor: lexicalEditor(),
