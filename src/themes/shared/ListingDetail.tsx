@@ -29,7 +29,7 @@ export function ListingDetail({ ctx, listing, listingType, facts, slots }: Listi
             <div className="gallery">
               {gallery.map((m) => (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img key={m.id} src={m.sizes?.card?.url || m.url || ''} alt={m.alt} loading="lazy" />
+                <img key={m.id} src={m.sizes?.card?.url || m.url || ''} alt={m.alt ?? ''} loading="lazy" />
               ))}
             </div>
           )}

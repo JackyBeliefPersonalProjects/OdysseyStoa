@@ -68,14 +68,14 @@ export interface Config {
   blocks: {};
   collections: {
     listings: Listing;
-    'listing-types': ListingType;
-    categories: Category;
-    pages: Page;
     spotlights: Spotlight;
-    'team-members': TeamMember;
-    branches: Branch;
     inquiries: Inquiry;
+    branches: Branch;
+    'team-members': TeamMember;
+    categories: Category;
     media: Media;
+    pages: Page;
+    'listing-types': ListingType;
     users: User;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
@@ -85,14 +85,14 @@ export interface Config {
   collectionsJoins: {};
   collectionsSelect: {
     listings: ListingsSelect<false> | ListingsSelect<true>;
-    'listing-types': ListingTypesSelect<false> | ListingTypesSelect<true>;
-    categories: CategoriesSelect<false> | CategoriesSelect<true>;
-    pages: PagesSelect<false> | PagesSelect<true>;
     spotlights: SpotlightsSelect<false> | SpotlightsSelect<true>;
-    'team-members': TeamMembersSelect<false> | TeamMembersSelect<true>;
-    branches: BranchesSelect<false> | BranchesSelect<true>;
     inquiries: InquiriesSelect<false> | InquiriesSelect<true>;
+    branches: BranchesSelect<false> | BranchesSelect<true>;
+    'team-members': TeamMembersSelect<false> | TeamMembersSelect<true>;
+    categories: CategoriesSelect<false> | CategoriesSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
+    pages: PagesSelect<false> | PagesSelect<true>;
+    'listing-types': ListingTypesSelect<false> | ListingTypesSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -148,40 +148,25 @@ export interface UserAuthOperations {
  */
 export interface Listing {
   id: number;
-  title: string;
-  /**
-   * Leave empty to generate from the title.
-   */
-  slug?: string | null;
-  listingType: number | ListingType;
-  categories?: (number | Category)[] | null;
-  featured?: boolean | null;
-  /**
-   * Leave empty to show it at every branch.
-   */
-  branches?: (number | Branch)[] | null;
   /**
    * Still shown, marked as sold out.
    */
   soldOut?: boolean | null;
+  /**
+   * Shown first and in picks.
+   */
+  featured?: boolean | null;
+  title: string;
+  /**
+   * Pick this first: it decides the fields below (price, size…).
+   */
+  listingType: number | ListingType;
+  /**
+   * Leave empty to generate from the title.
+   */
+  slug?: string | null;
   summary?: string | null;
   coverImage?: (number | null) | Media;
-  gallery?: (number | Media)[] | null;
-  description?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
   attributes?:
     | {
         [k: string]: unknown;
@@ -200,6 +185,27 @@ export interface Listing {
     | number
     | boolean
     | null;
+  gallery?: (number | Media)[] | null;
+  description?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  categories?: (number | Category)[] | null;
+  /**
+   * Leave empty to show it at every branch.
+   */
+  branches?: (number | Branch)[] | null;
   contactOverride?: {
     email?: string | null;
     phone?: string | null;
@@ -262,29 +268,14 @@ export interface ListingType {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "categories".
- */
-export interface Category {
-  id: number;
-  title: string;
-  /**
-   * Leave empty to generate from the title.
-   */
-  slug?: string | null;
-  description?: string | null;
-  image?: (number | null) | Media;
-  parent?: (number | null) | Category;
-  order?: number | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media".
  */
 export interface Media {
   id: number;
-  alt: string;
+  /**
+   * Read aloud to blind visitors and used by Google. Left empty, the file name is used.
+   */
+  alt?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -322,6 +313,24 @@ export interface Media {
       filename?: string | null;
     };
   };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "categories".
+ */
+export interface Category {
+  id: number;
+  title: string;
+  /**
+   * Leave empty to generate from the title.
+   */
+  slug?: string | null;
+  description?: string | null;
+  image?: (number | null) | Media;
+  parent?: (number | null) | Category;
+  order?: number | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * Your locations. The first one (lowest order) is the main location shown by default.
@@ -402,6 +411,89 @@ export interface Branch {
         id?: string | null;
       }[]
     | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * What appears in the headline area. Lower order shows first; leave dates empty to show it all the time.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "spotlights".
+ */
+export interface Spotlight {
+  id: number;
+  /**
+   * Leave empty to use the listing or heading.
+   */
+  internalName?: string | null;
+  /**
+   * Show a listing, or fill in the fields below instead.
+   */
+  listing?: (number | null) | Listing;
+  badge?: string | null;
+  heading?: string | null;
+  text?: string | null;
+  image?: (number | null) | Media;
+  linkLabel?: string | null;
+  linkHref?: string | null;
+  /**
+   * Leave empty to show it at every branch.
+   */
+  branches?: (number | Branch)[] | null;
+  active?: boolean | null;
+  order?: number | null;
+  startsAt?: string | null;
+  endsAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "inquiries".
+ */
+export interface Inquiry {
+  id: number;
+  name: string;
+  email: string;
+  phone?: string | null;
+  message: string;
+  listing?: (number | null) | Listing;
+  sourceUrl?: string | null;
+  locale?: string | null;
+  status?: ('new' | 'replied' | 'closed' | 'spam') | null;
+  notes?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * People shown in the "Team" block on your pages. Lower order shows first; the first person is shown largest.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "team-members".
+ */
+export interface TeamMember {
+  id: number;
+  name: string;
+  role?: string | null;
+  /**
+   * No photo: their initial is shown instead.
+   */
+  photo?: (number | null) | Media;
+  photoFocus?: ('top' | 'center' | 'bottom') | null;
+  bio?: string | null;
+  quote?: string | null;
+  highlights?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Leave empty to show it at every branch.
+   */
+  branches?: (number | Branch)[] | null;
+  active?: boolean | null;
+  order?: number | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -522,89 +614,6 @@ export interface Page {
   _status?: ('draft' | 'published') | null;
 }
 /**
- * What appears in the headline area. Lower order shows first; leave dates empty to show it all the time.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "spotlights".
- */
-export interface Spotlight {
-  id: number;
-  /**
-   * Leave empty to use the listing or heading.
-   */
-  internalName?: string | null;
-  /**
-   * Show a listing, or fill in the fields below instead.
-   */
-  listing?: (number | null) | Listing;
-  badge?: string | null;
-  heading?: string | null;
-  text?: string | null;
-  image?: (number | null) | Media;
-  linkLabel?: string | null;
-  linkHref?: string | null;
-  /**
-   * Leave empty to show it at every branch.
-   */
-  branches?: (number | Branch)[] | null;
-  active?: boolean | null;
-  order?: number | null;
-  startsAt?: string | null;
-  endsAt?: string | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * People shown in the "Team" block on your pages. Lower order shows first; the first person is shown largest.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "team-members".
- */
-export interface TeamMember {
-  id: number;
-  name: string;
-  role?: string | null;
-  /**
-   * No photo: their initial is shown instead.
-   */
-  photo?: (number | null) | Media;
-  photoFocus?: ('top' | 'center' | 'bottom') | null;
-  bio?: string | null;
-  quote?: string | null;
-  highlights?:
-    | {
-        text: string;
-        id?: string | null;
-      }[]
-    | null;
-  /**
-   * Leave empty to show it at every branch.
-   */
-  branches?: (number | Branch)[] | null;
-  active?: boolean | null;
-  order?: number | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "inquiries".
- */
-export interface Inquiry {
-  id: number;
-  name: string;
-  email: string;
-  phone?: string | null;
-  message: string;
-  listing?: (number | null) | Listing;
-  sourceUrl?: string | null;
-  locale?: string | null;
-  status?: ('new' | 'replied' | 'closed' | 'spam') | null;
-  notes?: string | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users".
  */
@@ -661,36 +670,36 @@ export interface PayloadLockedDocument {
         value: number | Listing;
       } | null)
     | ({
-        relationTo: 'listing-types';
-        value: number | ListingType;
-      } | null)
-    | ({
-        relationTo: 'categories';
-        value: number | Category;
-      } | null)
-    | ({
-        relationTo: 'pages';
-        value: number | Page;
-      } | null)
-    | ({
         relationTo: 'spotlights';
         value: number | Spotlight;
-      } | null)
-    | ({
-        relationTo: 'team-members';
-        value: number | TeamMember;
-      } | null)
-    | ({
-        relationTo: 'branches';
-        value: number | Branch;
       } | null)
     | ({
         relationTo: 'inquiries';
         value: number | Inquiry;
       } | null)
     | ({
+        relationTo: 'branches';
+        value: number | Branch;
+      } | null)
+    | ({
+        relationTo: 'team-members';
+        value: number | TeamMember;
+      } | null)
+    | ({
+        relationTo: 'categories';
+        value: number | Category;
+      } | null)
+    | ({
         relationTo: 'media';
         value: number | Media;
+      } | null)
+    | ({
+        relationTo: 'pages';
+        value: number | Page;
+      } | null)
+    | ({
+        relationTo: 'listing-types';
+        value: number | ListingType;
       } | null)
     | ({
         relationTo: 'users';
@@ -743,19 +752,19 @@ export interface PayloadMigration {
  * via the `definition` "listings_select".
  */
 export interface ListingsSelect<T extends boolean = true> {
-  title?: T;
-  slug?: T;
-  listingType?: T;
-  categories?: T;
-  featured?: T;
-  branches?: T;
   soldOut?: T;
+  featured?: T;
+  title?: T;
+  listingType?: T;
+  slug?: T;
   summary?: T;
   coverImage?: T;
-  gallery?: T;
-  description?: T;
   attributes?: T;
   localizedAttributes?: T;
+  gallery?: T;
+  description?: T;
+  categories?: T;
+  branches?: T;
   contactOverride?:
     | T
     | {
@@ -775,33 +784,112 @@ export interface ListingsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "listing-types_select".
+ * via the `definition` "spotlights_select".
  */
-export interface ListingTypesSelect<T extends boolean = true> {
+export interface SpotlightsSelect<T extends boolean = true> {
+  internalName?: T;
+  listing?: T;
+  badge?: T;
+  heading?: T;
+  text?: T;
+  image?: T;
+  linkLabel?: T;
+  linkHref?: T;
+  branches?: T;
+  active?: T;
+  order?: T;
+  startsAt?: T;
+  endsAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "inquiries_select".
+ */
+export interface InquiriesSelect<T extends boolean = true> {
+  name?: T;
+  email?: T;
+  phone?: T;
+  message?: T;
+  listing?: T;
+  sourceUrl?: T;
+  locale?: T;
+  status?: T;
+  notes?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "branches_select".
+ */
+export interface BranchesSelect<T extends boolean = true> {
   title?: T;
   slug?: T;
-  pluralLabel?: T;
-  fields?:
+  active?: T;
+  order?: T;
+  theme?: T;
+  headline?: T;
+  intro?: T;
+  heroImage?: T;
+  business?:
     | T
     | {
-        label?: T;
-        name?: T;
-        type?: T;
-        required?: T;
-        filterable?: T;
-        showInCard?: T;
-        translatable?: T;
-        unit?: T;
-        helpText?: T;
-        options?:
+        streetAddress?: T;
+        locality?: T;
+        region?: T;
+        postalCode?: T;
+        country?: T;
+        latitude?: T;
+        longitude?: T;
+        priceRange?: T;
+        serviceArea?: T;
+        timeZone?: T;
+        openingHours?:
           | T
           | {
-              label?: T;
-              value?: T;
+              days?: T;
+              opens?: T;
+              closes?: T;
               id?: T;
             };
+      };
+  phone?: T;
+  email?: T;
+  contactChannels?:
+    | T
+    | {
+        type?: T;
+        value?: T;
+        label?: T;
+        qrCode?: T;
+        placements?: T;
         id?: T;
       };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "team-members_select".
+ */
+export interface TeamMembersSelect<T extends boolean = true> {
+  name?: T;
+  role?: T;
+  photo?: T;
+  photoFocus?: T;
+  bio?: T;
+  quote?: T;
+  highlights?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
+  branches?: T;
+  active?: T;
+  order?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -818,6 +906,58 @@ export interface CategoriesSelect<T extends boolean = true> {
   order?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "media_select".
+ */
+export interface MediaSelect<T extends boolean = true> {
+  alt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
+  sizes?:
+    | T
+    | {
+        thumbnail?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+        card?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+        hero?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+      };
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -925,166 +1065,35 @@ export interface PagesSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "spotlights_select".
+ * via the `definition` "listing-types_select".
  */
-export interface SpotlightsSelect<T extends boolean = true> {
-  internalName?: T;
-  listing?: T;
-  badge?: T;
-  heading?: T;
-  text?: T;
-  image?: T;
-  linkLabel?: T;
-  linkHref?: T;
-  branches?: T;
-  active?: T;
-  order?: T;
-  startsAt?: T;
-  endsAt?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "team-members_select".
- */
-export interface TeamMembersSelect<T extends boolean = true> {
-  name?: T;
-  role?: T;
-  photo?: T;
-  photoFocus?: T;
-  bio?: T;
-  quote?: T;
-  highlights?:
-    | T
-    | {
-        text?: T;
-        id?: T;
-      };
-  branches?: T;
-  active?: T;
-  order?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "branches_select".
- */
-export interface BranchesSelect<T extends boolean = true> {
+export interface ListingTypesSelect<T extends boolean = true> {
   title?: T;
   slug?: T;
-  active?: T;
-  order?: T;
-  theme?: T;
-  headline?: T;
-  intro?: T;
-  heroImage?: T;
-  business?:
+  pluralLabel?: T;
+  fields?:
     | T
     | {
-        streetAddress?: T;
-        locality?: T;
-        region?: T;
-        postalCode?: T;
-        country?: T;
-        latitude?: T;
-        longitude?: T;
-        priceRange?: T;
-        serviceArea?: T;
-        timeZone?: T;
-        openingHours?:
+        label?: T;
+        name?: T;
+        type?: T;
+        required?: T;
+        filterable?: T;
+        showInCard?: T;
+        translatable?: T;
+        unit?: T;
+        helpText?: T;
+        options?:
           | T
           | {
-              days?: T;
-              opens?: T;
-              closes?: T;
+              label?: T;
+              value?: T;
               id?: T;
             };
-      };
-  phone?: T;
-  email?: T;
-  contactChannels?:
-    | T
-    | {
-        type?: T;
-        value?: T;
-        label?: T;
-        qrCode?: T;
-        placements?: T;
         id?: T;
       };
   updatedAt?: T;
   createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "inquiries_select".
- */
-export interface InquiriesSelect<T extends boolean = true> {
-  name?: T;
-  email?: T;
-  phone?: T;
-  message?: T;
-  listing?: T;
-  sourceUrl?: T;
-  locale?: T;
-  status?: T;
-  notes?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "media_select".
- */
-export interface MediaSelect<T extends boolean = true> {
-  alt?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  url?: T;
-  thumbnailURL?: T;
-  filename?: T;
-  mimeType?: T;
-  filesize?: T;
-  width?: T;
-  height?: T;
-  focalX?: T;
-  focalY?: T;
-  sizes?:
-    | T
-    | {
-        thumbnail?:
-          | T
-          | {
-              url?: T;
-              width?: T;
-              height?: T;
-              mimeType?: T;
-              filesize?: T;
-              filename?: T;
-            };
-        card?:
-          | T
-          | {
-              url?: T;
-              width?: T;
-              height?: T;
-              mimeType?: T;
-              filesize?: T;
-              filename?: T;
-            };
-        hero?:
-          | T
-          | {
-              url?: T;
-              width?: T;
-              height?: T;
-              mimeType?: T;
-              filesize?: T;
-              filename?: T;
-            };
-      };
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1160,6 +1169,7 @@ export interface Site {
   name: string;
   tagline?: string | null;
   logo?: (number | null) | Media;
+  footerText?: string | null;
   /**
    * Used for sitemap and social cards. Falls back to PUBLIC_URL.
    */
@@ -1177,7 +1187,6 @@ export interface Site {
         id?: string | null;
       }[]
     | null;
-  footerText?: string | null;
   email?: string | null;
   phone?: string | null;
   address?: string | null;
@@ -1254,6 +1263,7 @@ export interface SiteSelect<T extends boolean = true> {
   name?: T;
   tagline?: T;
   logo?: T;
+  footerText?: T;
   siteUrl?: T;
   languages?: T;
   theme?: T;
@@ -1265,7 +1275,6 @@ export interface SiteSelect<T extends boolean = true> {
         href?: T;
         id?: T;
       };
-  footerText?: T;
   email?: T;
   phone?: T;
   address?: T;

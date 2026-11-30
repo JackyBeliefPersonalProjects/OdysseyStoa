@@ -21,3 +21,10 @@ export const publishedOrLoggedIn: Access = ({ req }) => {
   const where: Where = { _status: { equals: 'published' } }
   return where
 }
+
+/** Admin-only collections and globals are left out of the shop owner's menu. */
+export const hiddenFromOwner = ({ user }: { user: unknown }) => !hasRole(user as MaybeUser, 'admin')
+
+/** Field condition: only admins see it (pair with `access.update: isAdminField`). */
+export const adminSees = (_data: unknown, _sibling: unknown, { user }: { user?: unknown }) =>
+  hasRole(user as MaybeUser, 'admin')

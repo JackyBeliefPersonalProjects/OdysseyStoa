@@ -1,8 +1,9 @@
 import type { CollectionConfig } from 'payload'
-import { anyone, isAdmin } from '@/access'
+import { adminSees, anyone, isAdmin, isAdminField, isLoggedIn } from '@/access'
 import { slugField } from '@/fields/slug'
 import { businessField, contactChannelsField } from '@/globals/Site'
 import { t } from '@/lib/i18n'
+import { GROUP_SHOP } from '@/lib/admin-groups'
 import type { ThemeManifest } from '@/themes/manifest'
 
 /**
@@ -16,7 +17,7 @@ export const createBranches = (themes: ThemeManifest[]): CollectionConfig => ({
   labels: { singular: t('Branch', '分店'), plural: t('Branches', '分店') },
   admin: {
     useAsTitle: 'title',
-    group: t('Settings', '设置'),
+    group: GROUP_SHOP,
     defaultColumns: ['title', 'slug', 'theme', 'order', 'active'],
     description: t(
       'Your locations. The first one (lowest order) is the main location shown by default.',
@@ -24,7 +25,9 @@ export const createBranches = (themes: ThemeManifest[]): CollectionConfig => ({
     ),
   },
   defaultSort: 'order',
-  access: { read: anyone, create: isAdmin, update: isAdmin, delete: isAdmin },
+  // Shop owners keep hours, address and contact up to date; adding or removing a branch and
+  // its look stay with the admin.
+  access: { read: anyone, create: isAdmin, update: isLoggedIn, delete: isAdmin },
   fields: [
     { name: 'title', type: 'text', required: true, localized: true, label: t('Name, e.g. "Hong Kong · Sheung Wan"', '名称，例如「香港 · 上环」') },
     slugField('title'),
@@ -34,9 +37,11 @@ export const createBranches = (themes: ThemeManifest[]): CollectionConfig => ({
       name: 'theme',
       type: 'select',
       label: t('Look for this branch', '这家分店的风格'),
+      access: { update: isAdminField },
       options: themes.map((th) => ({ value: th.id, label: t(th.label.en, th.label.zh) })),
       admin: {
         position: 'sidebar',
+        condition: adminSees,
         description: t('Empty = the site theme. Switching branch switches the whole look.', '留空则使用站点主题。切换分店时整站风格随之切换。'),
       },
     },

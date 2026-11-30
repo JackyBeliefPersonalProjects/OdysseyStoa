@@ -2,11 +2,12 @@ import type { CollectionConfig } from 'payload'
 import { anyone, isLoggedIn } from '@/access'
 import { slugField } from '@/fields/slug'
 import { t } from '@/lib/i18n'
+import { GROUP_MORE } from '@/lib/admin-groups'
 
 export const Categories: CollectionConfig = {
   slug: 'categories',
   labels: { singular: t('Category', '分类'), plural: t('Categories', '分类') },
-  admin: { useAsTitle: 'title', group: t('Catalog', '目录'), defaultColumns: ['title', 'slug', 'parent'] },
+  admin: { useAsTitle: 'title', group: GROUP_MORE, defaultColumns: ['title', 'slug', 'parent'] },
   access: { read: anyone, create: isLoggedIn, update: isLoggedIn, delete: isLoggedIn },
   fields: [
     { name: 'title', type: 'text', required: true, localized: true, label: t('Name', '名称') },

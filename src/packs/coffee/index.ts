@@ -20,6 +20,7 @@ export const coffeePack = definePack({
     { id: 'cedar', label: { en: 'Cedar (Vancouver, forest and mountains)', zh: '雪松（温哥华山林）' } },
   ],
   defaultTheme: 'roastery',
+  listingLabels: { singular: { en: 'Product', zh: '商品' }, plural: { en: 'Products', zh: '商品' } },
   suggestedLocales: ['zh-Hant', 'es'],
   messages: coffeeMessages,
   seed: coffeeSeed,

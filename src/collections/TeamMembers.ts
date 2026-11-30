@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 import { isLoggedIn } from '@/access'
 import { t } from '@/lib/i18n'
+import { GROUP_SHOP } from '@/lib/admin-groups'
 import { branchesRelationField } from './Branches'
 
 /**
@@ -14,7 +15,7 @@ export const TeamMembers: CollectionConfig = {
   labels: { singular: t('Team member', '团队成员'), plural: t('Team', '团队风采') },
   admin: {
     useAsTitle: 'name',
-    group: t('Content', '内容'),
+    group: GROUP_SHOP,
     defaultColumns: ['name', 'role', 'branches', 'order', 'active'],
     description: t(
       'People shown in the "Team" block on your pages. Lower order shows first; the first person is shown largest.',
