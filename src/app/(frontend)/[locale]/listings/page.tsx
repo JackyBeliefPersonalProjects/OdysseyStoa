@@ -66,22 +66,29 @@ export default async function ListingsIndex({ params, searchParams }: Props) {
       <h1>{heading}</h1>
       <form className="filters" method="get" action={ctx.href('/listings')}>
         <input type="search" name="q" placeholder={t('listings.search')} aria-label={t('listings.search')} defaultValue={q} />
-        <select name="type" defaultValue={type?.slug ?? ''} aria-label={t('listings.allTypes')}>
-          <option value="">{t('listings.allTypes')}</option>
-          {types.docs.map((ty) => (
-            <option key={ty.id} value={ty.slug ?? ''}>
-              {ty.title}
-            </option>
-          ))}
-        </select>
-        <select name="category" defaultValue={category?.slug ?? ''} aria-label={t('listings.allCategories')}>
-          <option value="">{t('listings.allCategories')}</option>
-          {categories.docs.map((c) => (
-            <option key={c.id} value={c.slug ?? ''}>
-              {c.title}
-            </option>
-          ))}
-        </select>
+        {/* With a single type there is nothing to choose, so keep it as a hidden value. */}
+        {types.docs.length > 1 ? (
+          <select name="type" defaultValue={type?.slug ?? ''} aria-label={t('listings.allTypes')}>
+            <option value="">{t('listings.allTypes')}</option>
+            {types.docs.map((ty) => (
+              <option key={ty.id} value={ty.slug ?? ''}>
+                {ty.title}
+              </option>
+            ))}
+          </select>
+        ) : (
+          type && <input type="hidden" name="type" value={type.slug ?? ''} />
+        )}
+        {categories.docs.length > 0 && (
+          <select name="category" defaultValue={category?.slug ?? ''} aria-label={t('listings.allCategories')}>
+            <option value="">{t('listings.allCategories')}</option>
+            {categories.docs.map((c) => (
+              <option key={c.id} value={c.slug ?? ''}>
+                {c.title}
+              </option>
+            ))}
+          </select>
+        )}
         {filterDefs.map((def) =>
           def.options?.length || def.type === 'boolean' ? (
             <select key={def.name} name={`f_${def.name}`} defaultValue={one(sp[`f_${def.name}`])} aria-label={def.label}>

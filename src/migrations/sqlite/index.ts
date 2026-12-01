@@ -5,6 +5,7 @@ import * as migration_20261128_233122_team from './20261128_233122_team';
 import * as migration_20261128_235500_rels_cascade from './20261128_235500_rels_cascade';
 import * as migration_20261130_232918_media_alt_optional from './20261130_232918_media_alt_optional';
 import * as migration_20261130_235446_site_wording from './20261130_235446_site_wording';
+import * as migration_20261201_011137_member_video from './20261201_011137_member_video';
 
 export const migrations = [
   {
@@ -40,6 +41,11 @@ export const migrations = [
   {
     up: migration_20261130_235446_site_wording.up,
     down: migration_20261130_235446_site_wording.down,
-    name: '20261130_235446_site_wording'
+    name: '20261130_235446_site_wording',
+  },
+  {
+    up: migration_20261201_011137_member_video.up,
+    down: migration_20261201_011137_member_video.down,
+    name: '20261201_011137_member_video'
   },
 ];

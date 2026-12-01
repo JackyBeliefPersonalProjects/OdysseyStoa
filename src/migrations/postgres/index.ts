@@ -5,6 +5,7 @@ import * as migration_20261128_233130_team from './20261128_233130_team';
 import * as migration_20261129_041633_matchmaking_themes from './20261129_041633_matchmaking_themes';
 import * as migration_20261130_232935_media_alt_optional from './20261130_232935_media_alt_optional';
 import * as migration_20261130_235450_site_wording from './20261130_235450_site_wording';
+import * as migration_20261201_011139_member_video from './20261201_011139_member_video';
 
 export const migrations = [
   {
@@ -40,6 +41,11 @@ export const migrations = [
   {
     up: migration_20261130_235450_site_wording.up,
     down: migration_20261130_235450_site_wording.down,
-    name: '20261130_235450_site_wording'
+    name: '20261130_235450_site_wording',
+  },
+  {
+    up: migration_20261201_011139_member_video.up,
+    down: migration_20261201_011139_member_video.down,
+    name: '20261201_011139_member_video'
   },
 ];

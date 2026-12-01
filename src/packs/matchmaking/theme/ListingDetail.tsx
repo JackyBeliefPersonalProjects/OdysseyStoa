@@ -2,17 +2,18 @@ import { asMedia, mediaUrl } from '@/lib/payload'
 import type { ListingDetailProps } from '@/themes/types'
 import { profileOf } from './profile'
 
-/** Shown in the title or the badges instead of the facts list. */
-const HIDDEN = new Set(['age', 'verified'])
+/** Age sits in the title; consent is a record for the admin and never shown to visitors. */
+const HIDDEN = new Set(['age', 'consent'])
 
 /**
- * Member profile: a tall portrait on the left; name and age, about me, the profile facts, a
+ * Member profile: a tall portrait and an optional video on the left; name and age, about me, the profile facts, a
  * safety note and the "request an introduction" form on the right. Stacks on phones.
  */
 export function ListingDetail({ ctx, listing, listingType, facts, slots }: ListingDetailProps) {
   const cover = mediaUrl(listing.coverImage, 'hero')
   const gallery = (listing.gallery ?? []).map(asMedia).filter((m) => m !== null)
   const p = profileOf(ctx, listing, listingType)
+  const video = asMedia(listing.video)
   const rows = facts.filter((f) => !HIDDEN.has(f.name))
   return (
     <article className="section container mm-detail">
@@ -20,8 +21,17 @@ export function ListingDetail({ ctx, listing, listingType, facts, slots }: Listi
         <div className="mm-detail-frame">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           {cover ? <img src={cover} alt={listing.title} /> : <div className="card-placeholder" />}
-          {p.verified && <span className="mm-verified">{ctx.t('match.verified')}</span>}
         </div>
+        {video?.url && (
+          <video
+            className="mm-video"
+            controls
+            preload="metadata"
+            playsInline
+            src={video.url}
+            aria-label={ctx.t('match.video', { name: listing.title })}
+          />
+        )}
         {!!gallery.length && (
           <div className="mm-detail-gallery">
             {gallery.map((m) => (

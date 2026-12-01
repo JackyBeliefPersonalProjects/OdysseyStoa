@@ -6,8 +6,8 @@ import { L, rich, richL } from '../seed-utils'
  * address in Manhattan, in English, Traditional Chinese and Spanish.
  *
  * Every member here is made up. They are adults (all over 18), their pictures are drawn
- * placeholders marked "Sample" (see scripts/pack-art/matchmaking/placeholders.ts), and the profiles talk
- * about work, languages and interests only. Replace them with real members who signed up and
+ * placeholders marked "Sample" (see scripts/pack-art/matchmaking/placeholders.ts), and every
+ * profile value (height, weight, measurements and so on) is invented. Replace them with real members who signed up and
  * agreed to a public profile. Addresses are made up and phone numbers are 555 test numbers.
  */
 
@@ -40,31 +40,20 @@ type Lang =
   | 'italian'
   | 'russian'
   | 'hindi'
-type Interest =
-  | 'art'
-  | 'music'
-  | 'dancing'
-  | 'food'
-  | 'travel'
-  | 'fitness'
-  | 'outdoors'
-  | 'books'
-  | 'film'
-  | 'pets'
 
 interface Member {
   key: string
   name: string
   zhName?: string
-  women: boolean
   age: number
-  borough: 'manhattan' | 'brooklyn' | 'queens' | 'bronx' | 'staten-island'
-  hood: [string, string, string]
-  job: [string, string, string]
+  height: string
+  /** Pounds. */
+  weight: number
+  /** Bust-waist-hip in inches, e.g. "34-25-36". */
+  measurements: string
+  ethnicity: 'asian' | 'black' | 'latina' | 'white' | 'middle-eastern' | 'south-asian' | 'mixed'
+  skinTone: 'fair' | 'light' | 'olive' | 'tan' | 'brown' | 'dark'
   languages: Lang[]
-  interests: Interest[]
-  lookingFor: 'long-term' | 'marriage' | 'friendship-first'
-  verified?: boolean
   featured?: boolean
   matched?: boolean
   summary: [string, string, string]
@@ -75,15 +64,13 @@ const members: Member[] = [
   {
     key: 'sophia',
     name: 'Sophia',
-    women: true,
     age: 29,
-    borough: 'manhattan',
-    hood: ['Upper East Side', '上東城', 'Upper East Side'],
-    job: ['Architect', '建築師', 'Arquitecta'],
+    height: '5′6″ (168 cm)',
+    weight: 121,
+    measurements: '34-25-35',
+    ethnicity: 'asian',
+    skinTone: 'fair',
     languages: ['english', 'mandarin'],
-    interests: ['art', 'fitness', 'food'],
-    lookingFor: 'long-term',
-    verified: true,
     featured: true,
     summary: [
       'Designs libraries by day, hunts for the city’s best dumplings by night.',
@@ -108,15 +95,13 @@ const members: Member[] = [
   {
     key: 'isabella',
     name: 'Isabella',
-    women: true,
     age: 31,
-    borough: 'queens',
-    hood: ['Astoria', '阿斯托里亞', 'Astoria'],
-    job: ['Pediatric nurse', '兒科護理師', 'Enfermera pediátrica'],
+    height: '5′4″ (163 cm)',
+    weight: 132,
+    measurements: '36-27-38',
+    ethnicity: 'latina',
+    skinTone: 'tan',
     languages: ['english', 'spanish'],
-    interests: ['dancing', 'food', 'travel'],
-    lookingFor: 'marriage',
-    verified: true,
     featured: true,
     summary: [
       'Salsa on Thursdays, brunch on Sundays, and a big laugh in between.',
@@ -142,15 +127,13 @@ const members: Member[] = [
     key: 'meilin',
     name: 'Mei Lin',
     zhName: '美琳',
-    women: true,
     age: 27,
-    borough: 'queens',
-    hood: ['Flushing', '法拉盛', 'Flushing'],
-    job: ['UX designer', '使用者體驗設計師', 'Diseñadora UX'],
+    height: '5′3″ (160 cm)',
+    weight: 108,
+    measurements: '32-24-34',
+    ethnicity: 'asian',
+    skinTone: 'fair',
     languages: ['english', 'cantonese', 'mandarin'],
-    interests: ['art', 'outdoors', 'food'],
-    lookingFor: 'long-term',
-    verified: true,
     featured: true,
     summary: [
       'Film camera, hiking boots and a strong opinion on bubble tea.',
@@ -175,15 +158,13 @@ const members: Member[] = [
   {
     key: 'camila',
     name: 'Camila',
-    women: true,
     age: 33,
-    borough: 'manhattan',
-    hood: ['Washington Heights', '華盛頓高地', 'Washington Heights'],
-    job: ['Attorney', '律師', 'Abogada'],
+    height: '5′7″ (170 cm)',
+    weight: 138,
+    measurements: '36-28-38',
+    ethnicity: 'latina',
+    skinTone: 'olive',
     languages: ['english', 'spanish'],
-    interests: ['music', 'books', 'fitness'],
-    lookingFor: 'long-term',
-    verified: true,
     summary: [
       'Jazz bars, morning runs along the Hudson and a book in every bag.',
       '爵士酒吧、哈德遜河畔晨跑，包包裡永遠有一本書。',
@@ -207,14 +188,13 @@ const members: Member[] = [
   {
     key: 'hannah',
     name: 'Hannah',
-    women: true,
     age: 30,
-    borough: 'queens',
-    hood: ['Long Island City', '長島市', 'Long Island City'],
-    job: ['Pharmacist', '藥劑師', 'Farmacéutica'],
+    height: '5′5″ (165 cm)',
+    weight: 117,
+    measurements: '33-24-35',
+    ethnicity: 'asian',
+    skinTone: 'light',
     languages: ['english', 'korean'],
-    interests: ['fitness', 'travel', 'food'],
-    lookingFor: 'marriage',
     featured: true,
     summary: [
       'Sunrise yoga, a good flat white and a passport that is never far away.',
@@ -239,15 +219,13 @@ const members: Member[] = [
   {
     key: 'olivia',
     name: 'Olivia',
-    women: true,
     age: 35,
-    borough: 'brooklyn',
-    hood: ['Park Slope', '公園坡', 'Park Slope'],
-    job: ['Marketing director', '行銷總監', 'Directora de marketing'],
+    height: '5′8″ (173 cm)',
+    weight: 137,
+    measurements: '35-27-37',
+    ethnicity: 'white',
+    skinTone: 'fair',
     languages: ['english', 'french'],
-    interests: ['film', 'food', 'pets'],
-    lookingFor: 'long-term',
-    verified: true,
     summary: [
       'Wine tastings, Broadway matinees and a very spoiled golden retriever.',
       '品酒會、百老匯日場，還有一隻被寵壞的黃金獵犬。',
@@ -271,14 +249,13 @@ const members: Member[] = [
   {
     key: 'grace',
     name: 'Grace',
-    women: true,
     age: 26,
-    borough: 'manhattan',
-    hood: ['Chelsea', '雀兒喜', 'Chelsea'],
-    job: ['Financial analyst', '金融分析師', 'Analista financiera'],
+    height: '5′4″ (163 cm)',
+    weight: 110,
+    measurements: '32-24-34',
+    ethnicity: 'asian',
+    skinTone: 'light',
     languages: ['english', 'mandarin'],
-    interests: ['art', 'fitness', 'food'],
-    lookingFor: 'friendship-first',
     featured: true,
     summary: [
       'Gallery openings on Thursdays, pilates on Saturdays, dumplings any day.',
@@ -303,15 +280,13 @@ const members: Member[] = [
   {
     key: 'valentina',
     name: 'Valentina',
-    women: true,
     age: 28,
-    borough: 'brooklyn',
-    hood: ['Williamsburg', '威廉斯堡', 'Williamsburg'],
-    job: ['Pastry chef', '甜點主廚', 'Chef pastelera'],
+    height: '5′5″ (165 cm)',
+    weight: 128,
+    measurements: '35-26-37',
+    ethnicity: 'white',
+    skinTone: 'olive',
     languages: ['english', 'italian'],
-    interests: ['food', 'music', 'outdoors'],
-    lookingFor: 'long-term',
-    verified: true,
     summary: [
       'Bakes before sunrise, digs through vinyl after lunch, bikes everywhere.',
       '天亮前開始烤甜點，午後去挖黑膠，去哪都騎單車。',
@@ -335,15 +310,13 @@ const members: Member[] = [
   {
     key: 'ava',
     name: 'Ava',
-    women: true,
     age: 32,
-    borough: 'manhattan',
-    hood: ['Harlem', '哈林區', 'Harlem'],
-    job: ['High school teacher', '高中老師', 'Profesora de secundaria'],
+    height: '5′7″ (170 cm)',
+    weight: 141,
+    measurements: '36-28-39',
+    ethnicity: 'black',
+    skinTone: 'brown',
     languages: ['english'],
-    interests: ['music', 'books', 'dancing'],
-    lookingFor: 'marriage',
-    verified: true,
     featured: true,
     summary: [
       'Teaches English, sings in a choir and knows every jazz spot uptown.',
@@ -368,14 +341,13 @@ const members: Member[] = [
   {
     key: 'natalia',
     name: 'Natalia',
-    women: true,
     age: 30,
-    borough: 'brooklyn',
-    hood: ['Brighton Beach', '布萊頓海灘', 'Brighton Beach'],
-    job: ['Violinist', '小提琴家', 'Violinista'],
+    height: '5′9″ (175 cm)',
+    weight: 130,
+    measurements: '34-25-36',
+    ethnicity: 'white',
+    skinTone: 'fair',
     languages: ['english', 'russian'],
-    interests: ['music', 'outdoors', 'film'],
-    lookingFor: 'long-term',
     summary: [
       'Plays in a chamber orchestra and walks the boardwalk in every season.',
       '在室內樂團拉小提琴，一年四季都愛在海濱木棧道散步。',
@@ -399,15 +371,13 @@ const members: Member[] = [
   {
     key: 'jasmine',
     name: 'Jasmine',
-    women: true,
     age: 29,
-    borough: 'queens',
-    hood: ['Jackson Heights', '傑克遜高地', 'Jackson Heights'],
-    job: ['Software engineer', '軟體工程師', 'Ingeniera de software'],
+    height: '5′4″ (163 cm)',
+    weight: 123,
+    measurements: '34-26-36',
+    ethnicity: 'south-asian',
+    skinTone: 'tan',
     languages: ['english', 'hindi'],
-    interests: ['dancing', 'food', 'film'],
-    lookingFor: 'long-term',
-    verified: true,
     summary: [
       'Writes code, teaches a Bollywood dance class and hosts board-game nights.',
       '寫程式、教寶萊塢舞蹈課，還常辦桌遊之夜。',
@@ -431,15 +401,13 @@ const members: Member[] = [
   {
     key: 'lucia',
     name: 'Lucía',
-    women: true,
     age: 37,
-    borough: 'manhattan',
-    hood: ['Upper West Side', '上西城', 'Upper West Side'],
-    job: ['Physician', '醫師', 'Médica'],
+    height: '5′6″ (168 cm)',
+    weight: 129,
+    measurements: '35-26-37',
+    ethnicity: 'latina',
+    skinTone: 'olive',
     languages: ['english', 'spanish'],
-    interests: ['music', 'outdoors', 'travel'],
-    lookingFor: 'marriage',
-    verified: true,
     matched: true,
     summary: [
       'Opera at Lincoln Center, sailing in the summer, cooking for friends.',
@@ -461,133 +429,6 @@ const members: Member[] = [
       ],
     ],
   },
-  {
-    key: 'daniel',
-    name: 'Daniel',
-    women: false,
-    age: 32,
-    borough: 'manhattan',
-    hood: ['Murray Hill', '默里山', 'Murray Hill'],
-    job: ['Product manager', '產品經理', 'Gerente de producto'],
-    languages: ['english', 'korean'],
-    interests: ['fitness', 'food', 'travel'],
-    lookingFor: 'long-term',
-    verified: true,
-    summary: [
-      'Marathon runner, home cook and the friend who always knows a good spot.',
-      '跑馬拉松、愛下廚，總是知道哪裡有好店的朋友。',
-      'Corredor de maratones, cocinero en casa y el amigo que siempre conoce un buen sitio.',
-    ],
-    about: [
-      [
-        'I ran my fifth New York Marathon this year. Off the clock I cook Korean food for friends and plan the next trip.',
-        'Looking for a warm, ambitious partner to share the city with.',
-      ],
-      [
-        '今年跑完第五場紐約馬拉松。下班後喜歡煮韓式料理請朋友，順便規劃下一趟旅行。',
-        '希望認識溫暖、有目標的另一半，一起享受這座城市。',
-      ],
-      [
-        'Este año corrí mi quinta Maratón de Nueva York. Fuera del trabajo cocino comida coreana para amigos y planeo el próximo viaje.',
-        'Busco una pareja cálida y ambiciosa con quien compartir la ciudad.',
-      ],
-    ],
-  },
-  {
-    key: 'marcus',
-    name: 'Marcus',
-    women: false,
-    age: 34,
-    borough: 'brooklyn',
-    hood: ['Bed-Stuy', '貝德福德－斯泰弗森特', 'Bed-Stuy'],
-    job: ['Firefighter', '消防員', 'Bombero'],
-    languages: ['english'],
-    interests: ['outdoors', 'music', 'food'],
-    lookingFor: 'marriage',
-    verified: true,
-    summary: [
-      'Firefighter, weekend barbecue master and a proud uncle of four.',
-      '消防員、週末烤肉高手，也是四個孩子的驕傲舅舅。',
-      'Bombero, maestro de la parrilla los fines de semana y orgulloso tío de cuatro.',
-    ],
-    about: [
-      [
-        'I work 24-hour shifts, so my free days are for family, fishing trips and live soul music.',
-        'Ready to settle down with a woman who values loyalty and laughter.',
-      ],
-      [
-        '我輪 24 小時班，休假時陪家人、去釣魚、聽現場靈魂樂。',
-        '準備好安定下來，希望對方重視忠誠，也愛笑。',
-      ],
-      [
-        'Trabajo turnos de 24 horas, así que mis días libres son para la familia, la pesca y la música soul en vivo.',
-        'Listo para sentar cabeza con una mujer que valore la lealtad y la risa.',
-      ],
-    ],
-  },
-  {
-    key: 'kevin',
-    name: 'Kevin',
-    women: false,
-    age: 30,
-    borough: 'manhattan',
-    hood: ['Tribeca', '翠貝卡', 'Tribeca'],
-    job: ['Software engineer', '軟體工程師', 'Ingeniero de software'],
-    languages: ['english', 'mandarin', 'cantonese'],
-    interests: ['film', 'books', 'outdoors'],
-    lookingFor: 'long-term',
-    summary: [
-      'Engineer, indie film fan and a weekend rock climber.',
-      '工程師、獨立電影迷，週末去攀岩。',
-      'Ingeniero, fan del cine independiente y escalador de fin de semana.',
-    ],
-    about: [
-      [
-        'Grew up in Vancouver, moved here for work and fell for the city. Quiet at first, very loyal.',
-        'Looking for someone kind who enjoys a film and a long talk after.',
-      ],
-      [
-        '在溫哥華長大，為了工作搬來，結果愛上這座城市。一開始比較安靜，但很專一。',
-        '希望認識善良的人，喜歡看完電影後慢慢聊。',
-      ],
-      [
-        'Crecí en Vancouver, vine por trabajo y me enamoré de la ciudad. Callado al principio, muy leal.',
-        'Busco a alguien amable que disfrute una película y una larga charla después.',
-      ],
-    ],
-  },
-  {
-    key: 'alejandro',
-    name: 'Alejandro',
-    women: false,
-    age: 36,
-    borough: 'queens',
-    hood: ['Sunnyside', '陽光區', 'Sunnyside'],
-    job: ['Chef & restaurant owner', '主廚兼餐廳老闆', 'Chef y dueño de restaurante'],
-    languages: ['spanish', 'english'],
-    interests: ['food', 'dancing', 'travel'],
-    lookingFor: 'marriage',
-    verified: true,
-    summary: [
-      'Runs a small Mexican kitchen in Queens and dances cumbia badly but happily.',
-      '在皇后區經營一家墨西哥小館，昆比亞舞跳得不好但很開心。',
-      'Tiene una pequeña cocina mexicana en Queens y baila cumbia mal pero feliz.',
-    ],
-    about: [
-      [
-        'From Puebla, 15 years in New York. My restaurant is my second home, but I always close on Mondays for my people.',
-        'Hoping to meet a warm woman who loves family dinners and a little adventure.',
-      ],
-      [
-        '來自普埃布拉，在紐約 15 年。餐廳是我的第二個家，但每週一一定公休陪重要的人。',
-        '希望認識溫暖、喜歡家庭聚餐也愛一點小冒險的女生。',
-      ],
-      [
-        'De Puebla, 15 años en Nueva York. Mi restaurante es mi segunda casa, pero los lunes siempre cierro para mi gente.',
-        'Quiero conocer a una mujer cálida a la que le gusten las cenas en familia y un poco de aventura.',
-      ],
-    ],
-  },
 ]
 
 const memberListing = (m: Member) => ({
@@ -595,7 +436,6 @@ const memberListing = (m: Member) => ({
   _status: 'published',
   slug: m.key,
   listingType: 'type-members',
-  categories: [m.women ? 'cat-women' : 'cat-men'],
   featured: m.featured ?? false,
   soldOut: m.matched ?? false,
   coverImage: `m-${m.key}`,
@@ -604,18 +444,13 @@ const memberListing = (m: Member) => ({
   description: richL(...m.about),
   attributes: {
     age: m.age,
-    borough: m.borough,
-    neighborhood: m.hood[0],
-    occupation: m.job[0],
+    height: m.height,
+    weight: m.weight,
+    measurements: m.measurements,
+    ethnicity: m.ethnicity,
+    skinTone: m.skinTone,
     languages: m.languages,
-    lookingFor: m.lookingFor,
-    interests: m.interests,
-    verified: m.verified ?? false,
     consent: true,
-  },
-  localizedAttributes: {
-    'zh-Hant': { neighborhood: m.hood[1], occupation: m.job[1] },
-    es: { neighborhood: m.hood[2], occupation: m.job[2] },
   },
 })
 
@@ -706,7 +541,7 @@ export const matchmakingSeed: ContentBundle = {
       theme: 'velvet',
       languages: ['zh-Hant', 'es'],
       navigation: [
-        { label: L('Women', '女士', 'Mujeres'), href: '/listings?category=women' },
+        { label: L('Women', '女士', 'Mujeres'), href: '/listings?type=members' },
         { label: L('How it works', '服務流程', 'Cómo funciona'), href: '/how-it-works' },
         { label: L('Visit us', '聯絡我們', 'Visítanos'), href: '/visit' },
       ],
@@ -786,31 +621,55 @@ export const matchmakingSeed: ContentBundle = {
             ),
           },
           {
-            name: 'borough',
-            label: L('Borough', '行政區', 'Distrito'),
+            name: 'height',
+            label: L('Height', '身高', 'Estatura'),
+            type: 'text',
+            showInCard: true,
+            helpText: L('For example 5′6″ (168 cm).', '例如 5′6″ (168 cm)。', 'Por ejemplo 5′6″ (168 cm).'),
+          },
+          {
+            name: 'weight',
+            label: L('Weight', '體重', 'Peso'),
+            type: 'number',
+            unit: 'lb',
+          },
+          {
+            name: 'measurements',
+            label: L('Measurements', '三圍', 'Medidas'),
+            type: 'text',
+            helpText: L(
+              'Bust-waist-hip in inches, for example 34-25-36.',
+              '胸圍-腰圍-臀圍（英寸），例如 34-25-36。',
+              'Busto-cintura-cadera en pulgadas, por ejemplo 34-25-36.',
+            ),
+          },
+          {
+            name: 'ethnicity',
+            label: L('Ethnicity', '種族', 'Origen étnico'),
             type: 'select',
             filterable: true,
             options: [
-              opt('manhattan', 'Manhattan', '曼哈頓', 'Manhattan'),
-              opt('brooklyn', 'Brooklyn', '布魯克林', 'Brooklyn'),
-              opt('queens', 'Queens', '皇后區', 'Queens'),
-              opt('bronx', 'The Bronx', '布朗克斯', 'El Bronx'),
-              opt('staten-island', 'Staten Island', '史泰登島', 'Staten Island'),
+              opt('asian', 'Asian', '亞裔', 'Asiática'),
+              opt('black', 'Black', '非裔', 'Afrodescendiente'),
+              opt('latina', 'Latina', '拉丁裔', 'Latina'),
+              opt('white', 'White', '白人', 'Blanca'),
+              opt('middle-eastern', 'Middle Eastern', '中東裔', 'Del Medio Oriente'),
+              opt('south-asian', 'South Asian', '南亞裔', 'Del sur de Asia'),
+              opt('mixed', 'Mixed', '混血', 'Mixta'),
             ],
           },
           {
-            name: 'neighborhood',
-            label: L('Neighborhood', '社區', 'Barrio'),
-            type: 'text',
-            translatable: true,
-            showInCard: true,
-          },
-          {
-            name: 'occupation',
-            label: L('Occupation', '職業', 'Profesión'),
-            type: 'text',
-            translatable: true,
-            showInCard: true,
+            name: 'skinTone',
+            label: L('Skin tone', '膚色', 'Tono de piel'),
+            type: 'select',
+            options: [
+              opt('fair', 'Fair', '白皙', 'Clara'),
+              opt('light', 'Light', '淺色', 'Ligera'),
+              opt('olive', 'Olive', '橄欖色', 'Oliva'),
+              opt('tan', 'Tan', '小麥色', 'Bronceada'),
+              opt('brown', 'Brown', '棕色', 'Morena'),
+              opt('dark', 'Dark', '深色', 'Oscura'),
+            ],
           },
           {
             name: 'languages',
@@ -831,65 +690,18 @@ export const matchmakingSeed: ContentBundle = {
             ],
           },
           {
-            name: 'lookingFor',
-            label: L('Looking for', '想找', 'Busca'),
-            type: 'select',
-            filterable: true,
-            options: [
-              opt(
-                'long-term',
-                'A long-term relationship',
-                '長期穩定的感情',
-                'Una relación estable',
-              ),
-              opt('marriage', 'Marriage and family', '婚姻與家庭', 'Matrimonio y familia'),
-              opt('friendship-first', 'Friendship first', '先從朋友做起', 'Primero amistad'),
-            ],
-          },
-          {
-            name: 'interests',
-            label: L('Interests', '興趣', 'Intereses'),
-            type: 'multiSelect',
-            options: [
-              opt('art', 'Art & museums', '藝術與博物館', 'Arte y museos'),
-              opt('music', 'Live music', '現場音樂', 'Música en vivo'),
-              opt('dancing', 'Dancing', '跳舞', 'Baile'),
-              opt('food', 'Food & cooking', '美食與下廚', 'Comida y cocina'),
-              opt('travel', 'Travel', '旅行', 'Viajes'),
-              opt('fitness', 'Fitness', '運動健身', 'Deporte'),
-              opt('outdoors', 'Outdoors', '戶外活動', 'Aire libre'),
-              opt('books', 'Books', '閱讀', 'Libros'),
-              opt('film', 'Film & theater', '電影與戲劇', 'Cine y teatro'),
-              opt('pets', 'Pets', '寵物', 'Mascotas'),
-            ],
-          },
-          {
-            name: 'verified',
-            label: L(
-              'Met in person by a matchmaker',
-              '紅娘已當面面談',
-              'Entrevista en persona con la casamentera',
-            ),
-            type: 'boolean',
-            filterable: true,
-          },
-          {
             name: 'consent',
             label: L('Agreed to a public profile', '本人同意公開資料', 'Aceptó un perfil público'),
             type: 'boolean',
             required: true,
             helpText: L(
-              'Only publish members who signed up themselves and agreed in writing to be shown here.',
-              '只公開自行報名、並以書面同意在網站展示的會員。',
-              'Publica solo a miembros que se inscribieron y aceptaron por escrito aparecer aquí.',
+              'Only publish members who signed up themselves and agreed in writing to be shown here. For the admin only, never shown on the site.',
+              '只公開自行報名、並以書面同意在網站展示的會員。僅供後台記錄，不會顯示在網站上。',
+              'Publica solo a miembros que se inscribieron y aceptaron por escrito aparecer aquí. Solo para la administración, no se muestra en el sitio.',
             ),
           },
         ],
       },
-    ],
-    categories: [
-      { id: 'cat-women', slug: 'women', order: 1, title: L('Women', '女士', 'Mujeres') },
-      { id: 'cat-men', slug: 'men', order: 2, title: L('Men', '男士', 'Hombres') },
     ],
     listings: members.map(memberListing),
     spotlights: [
@@ -1073,7 +885,6 @@ export const matchmakingSeed: ContentBundle = {
             blockType: 'listingGrid',
             heading: L('Women you could meet', '可以認識的女士', 'Mujeres que podrías conocer'),
             listingType: 'type-members',
-            category: 'cat-women',
             limit: 8,
           },
           { blockType: 'content', body: howItWorks },

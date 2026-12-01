@@ -16,8 +16,8 @@
   --hero-fg: #fff;
   --hero-muted: rgba(255, 255, 255, 0.82);
   --card-shadow: 0 24px 50px -28px rgba(0, 0, 0, 0.7);
-  --verified-bg: rgba(0, 0, 0, 0.55);
-  --verified-fg: #fff;
+  --badge-bg: rgba(0, 0, 0, 0.55);
+  --badge-fg: #fff;
   --gate-bg: rgba(5, 3, 4, 0.92);
   --footer-bg: #0a0708;
   --footer-fg: #eee3d6;
@@ -321,7 +321,7 @@ body:has(.mm-gate) {
   font-family: var(--font-body);
   font-size: 1rem;
 }
-.mm-verified,
+.mm-badge,
 .mm-paused {
   position: absolute;
   top: 12px;
@@ -334,14 +334,14 @@ body:has(.mm-gate) {
   border-radius: 999px;
   backdrop-filter: blur(6px);
 }
-.mm-verified {
+.mm-badge {
   left: 12px;
-  background: var(--verified-bg);
-  color: var(--verified-fg);
+  background: var(--badge-bg);
+  color: var(--badge-fg);
   border: 1px solid color-mix(in srgb, var(--accent) 60%, transparent);
 }
-.mm-verified::before {
-  content: '✓ ';
+.mm-badge::before {
+  content: '▶ ';
   color: var(--accent);
 }
 .mm-paused {
@@ -531,6 +531,15 @@ body:has(.mm-gate) {
   aspect-ratio: 4 / 5;
   object-fit: cover;
   object-position: 50% 20%;
+}
+.mm-video {
+  display: block;
+  width: 100%;
+  max-height: 70vh;
+  margin-top: 10px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: #000;
 }
 .mm-detail-gallery {
   display: grid;
