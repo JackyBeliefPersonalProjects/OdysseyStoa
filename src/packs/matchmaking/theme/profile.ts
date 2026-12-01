@@ -7,11 +7,11 @@ import type { Listing, ListingType } from '@/payload-types'
 export interface Profile {
   /** "29", "29 歲", "29 años", or null. */
   age: string | null
-  /** "Architect · Upper East Side" in the visitor's language. */
+  /** "5′6″ (168 cm) · Asian" in the visitor's language. */
   line: string
   languages: string[]
-  interests: string[]
-  verified: boolean
+  /** True when the member has a video clip. */
+  hasVideo: boolean
 }
 
 const labelsOf = (defs: ListingFieldDefinition[], name: string, value: unknown): string[] => {
@@ -28,14 +28,12 @@ export const profileOf = (
   const v = attributeValues(listing)
   const defs = ((listingType ?? listingTypeOf(listing))?.fields ?? []) as ListingFieldDefinition[]
   const age = typeof v.age === 'number' ? ctx.t('match.yearsOld', { age: v.age }) : null
-  const line = [v.occupation, v.neighborhood]
-    .filter((x): x is string => typeof x === 'string' && !!x)
-    .join(' · ')
+  const height = typeof v.height === 'string' ? v.height : ''
+  const line = [height, ...labelsOf(defs, 'ethnicity', v.ethnicity)].filter(Boolean).join(' · ')
   return {
     age,
     line,
     languages: labelsOf(defs, 'languages', v.languages),
-    interests: labelsOf(defs, 'interests', v.interests),
-    verified: v.verified === true,
+    hasVideo: !!listing.video,
   }
 }

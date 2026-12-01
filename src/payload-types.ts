@@ -187,6 +187,10 @@ export interface Listing {
     | number
     | boolean
     | null;
+  /**
+   * Optional short clip: MP4, WebM or MOV.
+   */
+  video?: (number | null) | Media;
   gallery?: (number | Media)[] | null;
   description?: {
     root: {
@@ -763,6 +767,7 @@ export interface ListingsSelect<T extends boolean = true> {
   coverImage?: T;
   attributes?: T;
   localizedAttributes?: T;
+  video?: T;
   gallery?: T;
   description?: T;
   categories?: T;

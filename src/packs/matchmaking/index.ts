@@ -1,11 +1,13 @@
 import { definePack } from '../types'
 import { adultsOnly } from './adults-only'
+import { memberAdmin } from './member-admin'
 import { matchmakingMessages } from './messages'
 import { matchmakingSeed } from './seed'
 
 /**
  * Matchmaking / dating service, one New York address, free and adults only. Members are listings
- * (age, borough, languages, what they are looking for, met in person, consent); the headline area
+ * (age, height, weight, measurements, ethnicity, skin tone, languages, a video; consent is kept
+ * for the admin only); the headline area
  * shows featured members and a free mixer. Visitors confirm they are 18+ before entering.
  *
  * Kept deliberately simple: no branches, no prices, no online booking. Introductions go through
@@ -18,7 +20,7 @@ export const matchmakingPack = definePack({
     en: 'Free matchmaking: member profiles shown with consent, 18+ entry screen, introductions by inquiry.',
     zh: '免费红娘服务：经本人同意公开的会员资料、18 岁确认入口、通过留言请红娘引介。',
   },
-  extension: { plugins: [adultsOnly] },
+  extension: { plugins: [adultsOnly, memberAdmin] },
   themes: [
     {
       id: 'velvet',

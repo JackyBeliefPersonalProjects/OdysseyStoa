@@ -24,4 +24,24 @@ describe('matchmaking: adults only', () => {
       expect(l.attributes.consent).toBe(true)
     }
   })
+  it('uses the member fields the owner asked for, every one filled in the samples', () => {
+    const [type] = matchmakingSeed.collections['listing-types'] as unknown as {
+      fields: { name: string }[]
+    }[]
+    const names = type.fields.map((f) => f.name)
+    expect(names).toEqual([
+      'age',
+      'height',
+      'weight',
+      'measurements',
+      'ethnicity',
+      'skinTone',
+      'languages',
+      'consent',
+    ])
+    const listings = matchmakingSeed.collections.listings as unknown as {
+      attributes: Record<string, unknown>
+    }[]
+    for (const l of listings) for (const n of names) expect(l.attributes[n], n).toBeDefined()
+  })
 })

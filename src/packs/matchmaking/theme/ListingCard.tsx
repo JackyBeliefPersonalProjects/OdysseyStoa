@@ -5,8 +5,8 @@ import type { Listing, ListingType } from '@/payload-types'
 import { profileOf } from './profile'
 
 /**
- * Member card: a tall portrait with the name and age over it, then what they do, where they live
- * and the languages they speak. Members who are currently matched stay visible, softened.
+ * Member card: a tall portrait with the name and age over it, then height, ethnicity and the
+ * languages they speak. Members who are currently matched stay visible, softened.
  */
 export function ListingCard({
   ctx,
@@ -29,8 +29,8 @@ export function ListingCard({
           ) : (
             <div className="card-placeholder" />
           )}
-          {p.verified && !listing.soldOut && (
-            <span className="mm-verified">{ctx.t('match.verified')}</span>
+          {p.hasVideo && !listing.soldOut && (
+            <span className="mm-badge">{ctx.t('match.hasVideo')}</span>
           )}
           {listing.soldOut && <span className="mm-paused">{ctx.t('listing.soldOut')}</span>}
           <div className="mm-card-name">

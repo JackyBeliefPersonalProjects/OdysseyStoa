@@ -35,8 +35,8 @@
   --card-shadow: 0 24px 50px -30px rgba(120, 30, 45, 0.55);
   --card-hover-shadow: rgba(185, 58, 79, 0.45);
   --detail-shadow: rgba(120, 30, 45, 0.6);
-  --verified-bg: rgba(255, 248, 243, 0.9);
-  --verified-fg: #7a3440;
+  --badge-bg: rgba(255, 248, 243, 0.9);
+  --badge-fg: #7a3440;
   --eyebrow-color: #c0563f;
   background:
     radial-gradient(50% 35% at 100% 0%, rgba(255, 170, 90, 0.22), transparent 70%),
