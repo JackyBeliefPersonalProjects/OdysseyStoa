@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 import { isLoggedIn } from '@/access'
 import { t } from '@/lib/i18n'
+import { GROUP_DAILY } from '@/lib/admin-groups'
 import { branchesRelationField } from './Branches'
 
 /**
@@ -13,7 +14,7 @@ export const Spotlights: CollectionConfig = {
   labels: { singular: t('Spotlight', '头条推荐'), plural: t('Spotlights', '头条推荐') },
   admin: {
     useAsTitle: 'internalName',
-    group: t('Content', '内容'),
+    group: GROUP_DAILY,
     defaultColumns: ['internalName', 'listing', 'badge', 'startsAt', 'endsAt', 'order'],
     description: t(
       'What appears in the headline area. Lower order shows first; leave dates empty to show it all the time.',

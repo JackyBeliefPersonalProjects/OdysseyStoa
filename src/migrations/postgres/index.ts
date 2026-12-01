@@ -1,8 +1,10 @@
-import * as migration_20261128_182449_initial from './20261128_182449_initial'
-import * as migration_20261128_185223_coffee_pack from './20261128_185223_coffee_pack'
-import * as migration_20261128_191458_branches from './20261128_191458_branches'
-import * as migration_20261128_233130_team from './20261128_233130_team'
-import * as migration_20261129_041633_matchmaking_themes from './20261129_041633_matchmaking_themes'
+import * as migration_20261128_182449_initial from './20261128_182449_initial';
+import * as migration_20261128_185223_coffee_pack from './20261128_185223_coffee_pack';
+import * as migration_20261128_191458_branches from './20261128_191458_branches';
+import * as migration_20261128_233130_team from './20261128_233130_team';
+import * as migration_20261129_041633_matchmaking_themes from './20261129_041633_matchmaking_themes';
+import * as migration_20261130_232935_media_alt_optional from './20261130_232935_media_alt_optional';
+import * as migration_20261130_235450_site_wording from './20261130_235450_site_wording';
 
 export const migrations = [
   {
@@ -30,4 +32,14 @@ export const migrations = [
     down: migration_20261129_041633_matchmaking_themes.down,
     name: '20261129_041633_matchmaking_themes',
   },
-]
+  {
+    up: migration_20261130_232935_media_alt_optional.up,
+    down: migration_20261130_232935_media_alt_optional.down,
+    name: '20261130_232935_media_alt_optional',
+  },
+  {
+    up: migration_20261130_235450_site_wording.up,
+    down: migration_20261130_235450_site_wording.down,
+    name: '20261130_235450_site_wording'
+  },
+];

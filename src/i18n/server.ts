@@ -3,7 +3,7 @@ import { notFound, redirect } from 'next/navigation'
 import { cache } from 'react'
 import type { FormatContext } from '@/listing-fields/types'
 import { BRANCH_HEADER, getBranches, siteAtBranch } from '@/lib/branches'
-import { getSite, siteUrl } from '@/lib/payload'
+import { getSite, getWording, siteUrl } from '@/lib/payload'
 import { THEME_COOKIE, themePreviewEnabled } from '@/lib/theme-preview'
 import { builtinThemes } from '@/themes/manifest'
 import { activePack } from '@/packs'
@@ -52,7 +52,7 @@ export const getPageContext = cache(async (segment: string): Promise<PageContext
   const path = h.get('x-ostoa-path') || '/'
   if (segment !== DEFAULT_SEGMENT && locale === DEFAULT_LOCALE) redirect(path)
 
-  const [baseSite, branches] = await Promise.all([getSite(locale), getBranches(locale)])
+  const [baseSite, branches, wording] = await Promise.all([getSite(locale), getBranches(locale), getWording()])
   const wanted = h.get(BRANCH_HEADER)
   const branch = branches.find((b) => b.slug === wanted) ?? branches[0] ?? null
   const site = withPreviewTheme(siteAtBranch(baseSite, branch), (await cookies()).get(THEME_COOKIE)?.value)
@@ -60,7 +60,7 @@ export const getPageContext = cache(async (segment: string): Promise<PageContext
   if (!siteLocales.locales.includes(locale)) notFound()
 
   const base = siteUrl(site)
-  const t = createTranslator(locale, activePack.messages)
+  const t = createTranslator(locale, activePack.messages, wording[locale])
   return {
     locale,
     site,

@@ -3,6 +3,8 @@ import * as migration_20261128_185221_coffee_pack from './20261128_185221_coffee
 import * as migration_20261128_191455_branches from './20261128_191455_branches';
 import * as migration_20261128_233122_team from './20261128_233122_team';
 import * as migration_20261128_235500_rels_cascade from './20261128_235500_rels_cascade';
+import * as migration_20261130_232918_media_alt_optional from './20261130_232918_media_alt_optional';
+import * as migration_20261130_235446_site_wording from './20261130_235446_site_wording';
 
 export const migrations = [
   {
@@ -29,5 +31,15 @@ export const migrations = [
     up: migration_20261128_235500_rels_cascade.up,
     down: migration_20261128_235500_rels_cascade.down,
     name: '20261128_235500_rels_cascade',
+  },
+  {
+    up: migration_20261130_232918_media_alt_optional.up,
+    down: migration_20261130_232918_media_alt_optional.down,
+    name: '20261130_232918_media_alt_optional',
+  },
+  {
+    up: migration_20261130_235446_site_wording.up,
+    down: migration_20261130_235446_site_wording.down,
+    name: '20261130_235446_site_wording'
   },
 ];

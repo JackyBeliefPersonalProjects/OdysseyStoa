@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 import { isAdmin, isLoggedIn } from '@/access'
 import { t } from '@/lib/i18n'
+import { GROUP_DAILY } from '@/lib/admin-groups'
 import { notifyNewInquiry } from '@/lib/notify'
 
 /**
@@ -12,7 +13,7 @@ export const Inquiries: CollectionConfig = {
   labels: { singular: t('Inquiry', '询盘'), plural: t('Inquiries', '询盘') },
   admin: {
     useAsTitle: 'name',
-    group: t('Inbox', '收件箱'),
+    group: GROUP_DAILY,
     defaultColumns: ['name', 'email', 'listing', 'status', 'createdAt'],
   },
   access: { read: isLoggedIn, create: isLoggedIn, update: isLoggedIn, delete: isAdmin },

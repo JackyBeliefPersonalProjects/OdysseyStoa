@@ -1,8 +1,9 @@
 import type { CollectionConfig } from 'payload'
-import { isLoggedIn, publishedOrLoggedIn } from '@/access'
+import { adminSees, isAdminField, isLoggedIn, publishedOrLoggedIn } from '@/access'
 import { slugField } from '@/fields/slug'
 import { branchesRelationField } from './Branches'
 import { t } from '@/lib/i18n'
+import { GROUP_DAILY } from '@/lib/admin-groups'
 import type { ListingFieldRegistry } from '@/listing-fields/registry'
 import type { ListingFieldDefinition } from '@/listing-fields/types'
 import { formatErrors, validateListingData } from '@/listing-fields/validate'
@@ -11,16 +12,23 @@ import { formatErrors, validateListingData } from '@/listing-fields/validate'
  * A product, service or anything else a merchant shows. Custom values live in `attributes`
  * (shared by all languages) and `localizedAttributes` (per-language text).
  */
-export const createListings = (registry: ListingFieldRegistry): CollectionConfig => {
+type Labels = { singular: { en: string; zh: string }; plural: { en: string; zh: string } }
+
+const defaultLabels: Labels = {
+  singular: t('Item', '商品/服务'),
+  plural: t('Products & services', '商品与服务'),
+}
+
+export const createListings = (registry: ListingFieldRegistry, labels: Labels = defaultLabels): CollectionConfig => {
   const inputs = Object.fromEntries(
     [...registry.values()].map((ft) => [ft.type, ft.input ?? 'text']),
   )
   return {
     slug: 'listings',
-    labels: { singular: t('Listing', '条目'), plural: t('Listings', '条目') },
+    labels,
     admin: {
       useAsTitle: 'title',
-      group: t('Catalog', '目录'),
+      group: GROUP_DAILY,
       defaultColumns: ['title', 'listingType', 'featured', 'soldOut', '_status', 'updatedAt'],
     },
     versions: { drafts: true },
@@ -30,41 +38,45 @@ export const createListings = (registry: ListingFieldRegistry): CollectionConfig
       update: isLoggedIn,
       delete: isLoggedIn,
     },
+    // Order matters on a phone, where the sidebar drops to the very bottom: what owners change
+    // most (on sale or not, sold out) comes first; the type comes before the custom fields it
+    // decides; site-structure fields sit in the sidebar and only the admin sees them.
     fields: [
+      {
+        name: 'statusBar',
+        type: 'ui',
+        admin: { components: { Field: '@/components/admin/ListingStatusBar#ListingStatusBar' } },
+      },
+      {
+        type: 'row',
+        fields: [
+          {
+            name: 'soldOut',
+            type: 'checkbox',
+            label: t('Sold out / unavailable', '已售罄 / 暂不可约'),
+            admin: {
+              width: '50%',
+              description: t('Still shown, marked as sold out.', '仍然显示，但标为售罄。'),
+            },
+          },
+          {
+            name: 'featured',
+            type: 'checkbox',
+            label: t('Featured', '精选'),
+            admin: { width: '50%', description: t('Shown first and in picks.', '优先展示。') },
+          },
+        ],
+      },
       { name: 'title', type: 'text', required: true, localized: true, label: t('Title', '标题') },
-      slugField(),
       {
         name: 'listingType',
         type: 'relationship',
         relationTo: 'listing-types',
         required: true,
         label: t('Type', '类型'),
-        admin: { position: 'sidebar' },
+        admin: { description: t('Pick this first: it decides the fields below (price, size…).', '先选这个：它决定下面要填哪些内容（价格、规格等）。') },
       },
-      {
-        name: 'categories',
-        type: 'relationship',
-        relationTo: 'categories',
-        hasMany: true,
-        label: t('Categories', '分类'),
-        admin: { position: 'sidebar' },
-      },
-      {
-        name: 'featured',
-        type: 'checkbox',
-        label: t('Featured', '精选'),
-        admin: { position: 'sidebar' },
-      },
-      branchesRelationField,
-      {
-        name: 'soldOut',
-        type: 'checkbox',
-        label: t('Sold out / unavailable', '已售罄 / 暂不可约'),
-        admin: {
-          position: 'sidebar',
-          description: t('Still shown, marked as sold out.', '仍然显示，但标为售罄。'),
-        },
-      },
+      slugField(),
       {
         name: 'summary',
         type: 'textarea',
@@ -77,19 +89,6 @@ export const createListings = (registry: ListingFieldRegistry): CollectionConfig
         type: 'upload',
         relationTo: 'media',
         label: t('Cover image', '封面图'),
-      },
-      {
-        name: 'gallery',
-        type: 'upload',
-        relationTo: 'media',
-        hasMany: true,
-        label: t('Gallery', '图集'),
-      },
-      {
-        name: 'description',
-        type: 'richText',
-        localized: true,
-        label: t('Description', '详细介绍'),
       },
       {
         name: 'attributes',
@@ -129,10 +128,32 @@ export const createListings = (registry: ListingFieldRegistry): CollectionConfig
         admin: { hidden: true },
       },
       {
+        name: 'gallery',
+        type: 'upload',
+        relationTo: 'media',
+        hasMany: true,
+        label: t('Gallery', '图集'),
+      },
+      {
+        name: 'description',
+        type: 'richText',
+        localized: true,
+        label: t('Description', '详细介绍'),
+      },
+      {
+        name: 'categories',
+        type: 'relationship',
+        relationTo: 'categories',
+        hasMany: true,
+        label: t('Categories', '分类'),
+      },
+      { ...branchesRelationField, admin: { ...branchesRelationField.admin, position: undefined } },
+      {
         name: 'contactOverride',
         type: 'group',
         label: t('Contact (overrides site default)', '联系方式（覆盖站点默认）'),
-        admin: { position: 'sidebar' },
+        access: { update: isAdminField },
+        admin: { position: 'sidebar', condition: adminSees },
         fields: [
           { name: 'email', type: 'email', label: t('Email', '邮箱') },
           { name: 'phone', type: 'text', label: t('Phone', '电话') },

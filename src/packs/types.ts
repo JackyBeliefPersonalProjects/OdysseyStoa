@@ -25,6 +25,11 @@ export interface VerticalPack {
   themes?: ThemeManifest[]
   /** Theme new sites start with; defaults to the pack's first theme, else "classic". */
   defaultTheme?: string
+  /**
+   * What listings are called in the admin menu, in the owner's words ("Products", "Members").
+   * Defaults to "Products & services".
+   */
+  listingLabels?: { singular: { en: string; zh: string }; plural: { en: string; zh: string } }
   /** Languages a new site of this pack starts with, besides the default. */
   suggestedLocales?: Locale[]
   /** UI strings that add to or override the core strings. */

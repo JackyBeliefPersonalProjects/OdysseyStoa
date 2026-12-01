@@ -1,6 +1,7 @@
 import config from '@payload-config'
 import { getPayload } from 'payload'
 import { cache } from 'react'
+import type { WordingOverrides } from '@/i18n/wording'
 import type { Media, Site } from '@/payload-types'
 
 export const getPayloadClient = () => getPayload({ config })
@@ -9,6 +10,13 @@ export const getPayloadClient = () => getPayload({ config })
 export const getSite = cache(async (locale?: string): Promise<Site> => {
   const payload = await getPayloadClient()
   return payload.findGlobal({ slug: 'site', depth: 1, locale: locale as never })
+})
+
+/** The site's own rewording of fixed front-end text (admin → Site wording), per language. */
+export const getWording = cache(async (): Promise<WordingOverrides> => {
+  const payload = await getPayloadClient()
+  const doc = await payload.findGlobal({ slug: 'wording', depth: 0 })
+  return (doc?.texts ?? {}) as WordingOverrides
 })
 
 export const siteUrl = (site?: Pick<Site, 'siteUrl'> | null) =>

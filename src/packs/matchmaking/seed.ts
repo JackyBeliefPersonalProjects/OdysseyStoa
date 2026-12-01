@@ -1077,15 +1077,7 @@ export const matchmakingSeed: ContentBundle = {
             category: 'cat-women',
             limit: 8,
           },
-          {
-            blockType: 'listingGrid',
-            heading: L('Men you could meet', '可以認識的男士', 'Hombres que podrías conocer'),
-            listingType: 'type-members',
-            category: 'cat-men',
-            limit: 4,
-          },
           { blockType: 'content', body: howItWorks },
-          { blockType: 'team', heading: L('Your matchmakers', '你的紅娘', 'Tus casamenteras') },
           {
             blockType: 'contactButtons',
             heading: L('Say hello to a matchmaker', '和紅娘打個招呼', 'Saluda a una casamentera'),

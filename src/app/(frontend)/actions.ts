@@ -3,7 +3,7 @@
 import { headers } from 'next/headers'
 import { DEFAULT_LOCALE, isLocale } from '@/i18n/config'
 import { createTranslator } from '@/i18n/messages'
-import { getPayloadClient } from '@/lib/payload'
+import { getPayloadClient, getWording } from '@/lib/payload'
 import { activePack } from '@/packs'
 
 export type InquiryState = { status: 'idle' | 'success' } | { status: 'error'; message: string }
@@ -25,7 +25,7 @@ export async function submitInquiry(_prev: InquiryState, fd: FormData): Promise<
   const listing = Number(fd.get('listing')) || undefined
   const rawLocale = str(fd, 'locale', 16)
   const locale = isLocale(rawLocale) ? rawLocale : DEFAULT_LOCALE
-  const t = createTranslator(locale, activePack.messages)
+  const t = createTranslator(locale, activePack.messages, (await getWording())[locale])
 
   if (!name || !message || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return { status: 'error', message: t('inquiry.invalid') }
