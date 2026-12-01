@@ -207,7 +207,7 @@ pnpm generate:types
 ### 9.9 红娘 / 交友行业包
 
 - `ODYSSEY_PACK=matchmaking`：比咖啡包更简单，只有纽约一个地址，不用分店、没有价格。一种条目类型「会员」（年龄、行政区、社区、职业、语言、想找、兴趣、红娘已面谈、本人同意公开），分类「女士」「男士」。示例服务「Uptown Hearts」（虚构，三语），12 位女士、4 位男士、3 位红娘，全部是虚构成年人；头像是程序绘制的风格化插画，带 “Sample · Illustration” 标记（`public/packs/matchmaking/`，生成脚本 `scripts/pack-art/matchmaking/placeholders.ts`）。
-- 两套主题共用一套版式（`src/packs/matchmaking/theme/`）：「丝绒夜」（奢华夜店，黑金、Art Deco 线条）和「烛光」（暖色，玫瑰与琥珀、柔光、斜体衬线）。在后台「站点设置 → 主题」切换。
+- 两套主题共用一套版式（`src/packs/matchmaking/theme/`）：「丝绒夜」（奢华夜店，黑金、Art Deco 线条）和「烛光」（暖色，玫瑰与琥珀、柔光、斜体衬线）。在后台「站点设置 → 主题」切换。前台没有切换按钮；演示时可以用预览网址分别打开两套主题：`/?theme=velvet`、`/?theme=candlelight`（只对当前浏览器生效，之后整站都用这套主题，`/?theme=` 恢复后台设定；只接受本行业包自己的主题；`.env` 里 `THEME_PREVIEW=false` 关闭）。
 - 18+ 入口：访客第一次打开任何页面都会看到全屏确认（自我声明，记在 cookie `ostoa_adult` 里一年）；用表单提交，不开 JavaScript 也能用；页面内容仍在 HTML 里，不影响 SEO；入口页上可以切换语言。
 - 只限成年人：任何带 `age` 自定义字段的条目，年龄小于 18 时后台无法保存（`src/packs/matchmaking/adults-only.ts`，包装 Listings 自定义字段的校验，不改数据库结构，不需要迁移）。
 - 「已售罄」开关在这个包里显示为「已在交往中」。会员详情页有安全提示（经红娘引介、初次见面在公共场所），页脚固定显示「仅限 18 岁以上 · 免费 · 经本人同意公开 · 公共场所见面」。

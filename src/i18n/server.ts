@@ -1,9 +1,11 @@
-import { headers } from 'next/headers'
+import { cookies, headers } from 'next/headers'
 import { notFound, redirect } from 'next/navigation'
 import { cache } from 'react'
 import type { FormatContext } from '@/listing-fields/types'
 import { BRANCH_HEADER, getBranches, siteAtBranch } from '@/lib/branches'
 import { getSite, getWording, siteUrl } from '@/lib/payload'
+import { THEME_COOKIE, themePreviewEnabled } from '@/lib/theme-preview'
+import { builtinThemes } from '@/themes/manifest'
 import { activePack } from '@/packs'
 import type { Branch, Site } from '@/payload-types'
 import { DEFAULT_LOCALE, LOCALE_META, localeFromPrefix, localePath, resolveSiteLocales, type Locale, type SiteLocales } from './config'
@@ -28,6 +30,13 @@ export interface PageContext {
   branches: Branch[]
 }
 
+/** The site in a previewed theme (see src/lib/theme-preview.ts), if it is one of this pack's themes. */
+const withPreviewTheme = (site: Site, wanted?: string): Site => {
+  if (!wanted || !themePreviewEnabled()) return site
+  const allowed = activePack.themes?.length ? activePack.themes : builtinThemes
+  return allowed.some((th) => th.id === wanted) ? { ...site, theme: wanted as Site['theme'] } : site
+}
+
 /** The URL segment used internally for the default (unprefixed) locale; see src/proxy.ts. */
 export const DEFAULT_SEGMENT = 'default'
 
@@ -46,7 +55,7 @@ export const getPageContext = cache(async (segment: string): Promise<PageContext
   const [baseSite, branches, wording] = await Promise.all([getSite(locale), getBranches(locale), getWording()])
   const wanted = h.get(BRANCH_HEADER)
   const branch = branches.find((b) => b.slug === wanted) ?? branches[0] ?? null
-  const site = siteAtBranch(baseSite, branch)
+  const site = withPreviewTheme(siteAtBranch(baseSite, branch), (await cookies()).get(THEME_COOKIE)?.value)
   const siteLocales = resolveSiteLocales(site)
   if (!siteLocales.locales.includes(locale)) notFound()
 
