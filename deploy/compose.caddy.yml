@@ -1,0 +1,32 @@
+# The one HTTPS entry point on the server, shared by every site.
+#   cd /srv/odysseystoa && docker compose -p caddy -f deploy/compose.caddy.yml up -d
+# Sites are added as caddy/sites/<site-id>.caddy (deploy/site-create.sh writes them).
+
+services:
+  caddy:
+    image: caddy:2.10
+    restart: unless-stopped
+    ports:
+      - '80:80'
+      - '443:443'
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ../caddy/sites:/etc/caddy/sites:ro
+      # Cloudflare Origin Certificate: origin.pem + origin-key.pem (see docs/OPERATIONS.md)
+      - ../caddy/certs:/etc/caddy/certs:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    networks: [web]
+    security_opt: ['no-new-privileges:true']
+    logging:
+      driver: json-file
+      options: { max-size: 10m, max-file: '5' }
+
+volumes:
+  caddy-data:
+  caddy-config:
+
+networks:
+  web:
+    external: true
+    name: odysseystoa-web

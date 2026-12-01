@@ -3,6 +3,10 @@ import { anyone, isLoggedIn } from '@/access'
 import { t } from '@/lib/i18n'
 import { GROUP_MORE } from '@/lib/admin-groups'
 
+export const UPLOAD_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/avif', 'image/gif'] as const
+
+export const MAX_UPLOAD_BYTES = 15 * 1024 * 1024
+
 export const Media: CollectionConfig = {
   slug: 'media',
   labels: { singular: t('Media', '媒体'), plural: t('Media', '媒体') },
@@ -43,7 +47,13 @@ export const Media: CollectionConfig = {
       { name: 'hero', width: 1920, height: undefined },
     ],
     adminThumbnail: 'thumbnail',
-    mimeTypes: ['image/*'],
+    // Raster images only: an SVG can carry scripts and would run on the site's own domain.
+    mimeTypes: [...UPLOAD_MIME_TYPES],
+    // Re-encode the original too, so it loses its metadata: phone photos carry EXIF with the GPS
+    // position where they were taken (on a dating site, often someone's home). Payload drops the
+    // metadata whenever it processes a file, and setting resizeOptions makes it process the original.
+    // Very large photos are also scaled down to 2560 px on the long side.
+    resizeOptions: { width: 2560, height: 2560, fit: 'inside', withoutEnlargement: true },
   },
 }
 

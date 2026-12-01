@@ -1,0 +1,43 @@
+# One OdysseyStoa site on the production server. Run through deploy/*.sh, not by hand:
+# the scripts set SITE_ID / SITE_DIR and use the project name and env file of the site.
+#   SITE_ID=nyc-match SITE_DIR=/srv/odysseystoa/sites/nyc-match \
+#     docker compose -p nyc-match -f deploy/compose.app.yml --env-file "$SITE_DIR/.env" ps
+
+services:
+  app:
+    # A prebuilt image from GitHub Container Registry; the server never builds code.
+    image: ${ODYSSEY_IMAGE:?ODYSSEY_IMAGE is not set in the site .env}
+    restart: unless-stopped
+    env_file: ${SITE_DIR:?SITE_DIR is not set}/.env
+    environment:
+      PORT: 3000
+      DATABASE_URL: file:/app/data/odysseystoa.db
+      MEDIA_DIR: /app/media
+      BACKUP_DIR: /app/data/backups
+    volumes:
+      - data:/app/data
+      - media:/app/media
+    # No published ports: only Caddy reaches the app, over the shared network.
+    networks:
+      web:
+        aliases: ['${SITE_ID:?SITE_ID is not set}']
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    healthcheck:
+      test: ['CMD', 'node', '-e', "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 90s
+    logging:
+      driver: json-file
+      options: { max-size: 10m, max-file: '5' }
+
+volumes:
+  data:
+  media:
+
+networks:
+  web:
+    external: true
+    name: odysseystoa-web

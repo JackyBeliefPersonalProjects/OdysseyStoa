@@ -30,6 +30,8 @@ export const zhHans: Messages = {
   'inquiry.thanks': '谢谢！您的消息已发送，我们会尽快回复。',
   'inquiry.invalid': '请填写姓名、有效邮箱和留言。',
   'inquiry.failed': '出错了，请稍后再试或直接联系我们。',
+  'inquiry.tooMany': '你的网络发送的消息太多了，请过几分钟再试。',
+  'inquiry.verify': '请先完成按钮上方的安全验证，再重新发送。',
   'contact.heading': '联系我们',
   'contact.copy': '复制',
   'contact.copied': '已复制',

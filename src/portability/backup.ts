@@ -16,6 +16,8 @@ import { exportSite } from './export'
  *   BACKUP_PASSPHRASE=…            required: backups contain visitors' personal data
  *   BACKUP_S3_BUCKET, BACKUP_S3_REGION, BACKUP_S3_ENDPOINT, BACKUP_S3_ACCESS_KEY_ID,
  *   BACKUP_S3_SECRET_ACCESS_KEY, BACKUP_S3_PREFIX   optional off-site copy
+ *   BACKUP_HEARTBEAT_URL           optional: pinged after each scheduled backup (Healthchecks.io style:
+ *                                  the URL on success, URL + "/fail" on failure), so a silent stop alerts you
  */
 
 const env = (k: string) => process.env[k]?.trim() || undefined
@@ -61,6 +63,20 @@ export const runBackup = async (payload: Payload): Promise<{ file: string; uploa
 
 let timer: NodeJS.Timeout | undefined
 
+/** The heartbeat URL to call after a backup, or undefined when none is configured. */
+export const heartbeatUrl = (ok: boolean, base = env('BACKUP_HEARTBEAT_URL')): string | undefined =>
+  base ? (ok ? base : `${base.replace(/\/+$/, '')}/fail`) : undefined
+
+const heartbeat = async (payload: Payload, ok: boolean) => {
+  const url = heartbeatUrl(ok)
+  if (!url) return
+  try {
+    await fetch(url, { method: 'POST', signal: AbortSignal.timeout(10_000) })
+  } catch (err) {
+    payload.logger.warn({ err, msg: '[odysseystoa] backup heartbeat could not be sent' })
+  }
+}
+
 /** Start the in-process schedule (first run one minute after start). */
 export const scheduleBackups = (payload: Payload) => {
   if (timer || env('BACKUP_ENABLED') !== 'true') return
@@ -69,8 +85,10 @@ export const scheduleBackups = (payload: Payload) => {
     try {
       const r = await runBackup(payload)
       payload.logger.info(`[odysseystoa] backup written to ${r.file}${r.uploaded ? ' and uploaded' : ''}`)
+      await heartbeat(payload, true)
     } catch (err) {
       payload.logger.error({ err, msg: '[odysseystoa] backup failed' })
+      await heartbeat(payload, false)
     }
   }
   setTimeout(tick, 60_000).unref()

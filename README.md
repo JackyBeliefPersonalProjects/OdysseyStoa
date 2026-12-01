@@ -6,7 +6,7 @@
 
 > Status: early (v0.1). One codebase, deployed as one independent site per merchant, with a
 > *vertical pack* per kind of business (coffee shop, massage studio, matchmaking…).
-> See [docs/PRD.md](docs/PRD.md) and [docs/TECH-PLAN.md](docs/TECH-PLAN.md).
+> See [docs/PRD.md](docs/PRD.md), [docs/TECH-PLAN.md](docs/TECH-PLAN.md) and [docs/OPERATIONS.md](docs/OPERATIONS.md) (deployment and operations).
 
 ## Features (MVP)
 

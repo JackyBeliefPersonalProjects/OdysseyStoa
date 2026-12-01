@@ -4,9 +4,13 @@ import { activePack, packMediaDir } from '@/packs'
 import { openArchive, packArchive } from './archive'
 import { exportSite } from './export'
 import { importBundle } from './import'
+import { runBackup } from './backup'
+import { isOpsRequest } from '@/lib/ops'
 
 const forbidden = () => Response.json({ error: 'Admins only' }, { status: 403 })
-const isAdmin = (req: PayloadRequest) => hasRole(req.user as { roles?: ('admin' | 'editor')[] } | null, 'admin')
+// A logged-in admin, or the server's own scripts (deploy.sh / restore.sh) from inside the container.
+const isAdmin = (req: PayloadRequest) =>
+  hasRole(req.user as { roles?: ('admin' | 'editor')[] } | null, 'admin') || isOpsRequest(req.headers)
 
 /**
  * Admin-only endpoints so export/import work from the browser on any host, including the Docker
@@ -14,6 +18,7 @@ const isAdmin = (req: PayloadRequest) => hasRole(req.user as { roles?: ('admin' 
  *   GET  /api/odyssey/export?private=1&passphrase=…   download a .ostoa archive
  *   POST /api/odyssey/import  (form: file, passphrase?, replace?, private?)
  *   POST /api/odyssey/seed    (form: replace?)        load the active pack's starter content
+ *   POST /api/odyssey/backup                          take an encrypted backup now (deploy.sh runs it first)
  */
 export const portabilityEndpoints: Endpoint[] = [
   {
@@ -63,6 +68,21 @@ export const portabilityEndpoints: Endpoint[] = [
         }
       } catch (err) {
         return Response.json({ error: (err as Error).message }, { status: 400 })
+      }
+    },
+  },
+  {
+    path: '/odyssey/backup',
+    method: 'post',
+    handler: async (req) => {
+      if (!isAdmin(req)) return forbidden()
+      try {
+        const { file, uploaded } = await runBackup(req.payload)
+        req.payload.logger.info(`[odysseystoa] backup written to ${file}${uploaded ? ' and uploaded' : ''}`)
+        return Response.json({ file: file.split('/').pop(), uploaded })
+      } catch (err) {
+        req.payload.logger.error({ err, msg: '[odysseystoa] backup failed' })
+        return Response.json({ error: (err as Error).message }, { status: 500 })
       }
     },
   },

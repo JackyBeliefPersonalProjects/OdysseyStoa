@@ -29,6 +29,8 @@ export const en = {
   'inquiry.thanks': 'Thank you — your message has been sent. We will get back to you soon.',
   'inquiry.invalid': 'Please fill in your name, a valid email and a message.',
   'inquiry.failed': 'Something went wrong. Please try again or contact us directly.',
+  'inquiry.tooMany': 'Too many messages were sent from your connection. Please try again in a few minutes.',
+  'inquiry.verify': 'Please complete the security check above the button, then send again.',
   'contact.heading': 'Contact us',
   'contact.copy': 'Copy',
   'contact.copied': 'Copied',

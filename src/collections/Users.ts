@@ -7,7 +7,13 @@ export const Users: CollectionConfig = {
   slug: 'users',
   labels: { singular: t('User', '用户'), plural: t('Users', '用户') },
   admin: { useAsTitle: 'email', group: GROUP_MORE, hidden: hiddenFromOwner },
-  auth: true,
+  auth: {
+    // 5 wrong passwords lock the account for 15 minutes (Cloudflare also rate-limits the login).
+    maxLoginAttempts: 5,
+    lockTime: 15 * 60 * 1000,
+    // Secure cookies whenever the site is served over HTTPS (not for http://localhost).
+    cookies: { secure: (process.env.PUBLIC_URL ?? '').startsWith('https://'), sameSite: 'Lax' },
+  },
   access: {
     // Admins manage everyone; shop owners ("editor") can read and update themselves only.
     read: ({ req }) => (hasRole(req.user, 'admin') ? true : req.user ? { id: { equals: req.user.id } } : false),

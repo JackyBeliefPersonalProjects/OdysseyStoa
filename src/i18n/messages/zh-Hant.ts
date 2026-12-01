@@ -30,6 +30,8 @@ export const zhHant: Messages = {
   'inquiry.thanks': '謝謝！您的訊息已送出，我們會盡快回覆。',
   'inquiry.invalid': '請填寫姓名、有效的電子郵件和留言。',
   'inquiry.failed': '發生錯誤，請稍後再試或直接聯絡我們。',
+  'inquiry.tooMany': '你的網路傳送的訊息太多了，請過幾分鐘再試。',
+  'inquiry.verify': '請先完成按鈕上方的安全驗證，再重新傳送。',
   'contact.heading': '聯絡我們',
   'contact.copy': '複製',
   'contact.copied': '已複製',

@@ -27,13 +27,15 @@ import { portabilityEndpoints } from './portability/endpoints'
 import { onInit } from './lib/on-init'
 import { activePack } from './packs'
 import { seoForAdminsOnly } from './lib/seo-admin-only'
+import { healthEndpoint } from './lib/ops'
+import { payloadSecret } from './lib/secret'
+import { MAX_UPLOAD_BYTES } from './collections/Media'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
-if (!process.env.PAYLOAD_SECRET && process.env.NODE_ENV === 'production') {
-  throw new Error('PAYLOAD_SECRET must be set in production')
-}
+// Throws in production when PAYLOAD_SECRET is missing, "change-me" or too short.
+const secret = payloadSecret()
 
 export default buildConfig({
   admin: {
@@ -71,10 +73,12 @@ export default buildConfig({
     ...odyssey.collections,
   ],
   globals: [createSite(odyssey.themes, odyssey.defaultTheme), createWording(), ...odyssey.globals],
-  endpoints: portabilityEndpoints,
+  endpoints: [...portabilityEndpoints, healthEndpoint],
   onInit,
   editor: lexicalEditor(),
-  secret: process.env.PAYLOAD_SECRET || 'dev-only-insecure-secret',
+  secret,
+  // Larger uploads are refused (phone photos are usually 2–8 MB).
+  upload: { limits: { fileSize: MAX_UPLOAD_BYTES } },
   typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },
   db: databaseAdapter(dirname),
   email: emailAdapter(),
