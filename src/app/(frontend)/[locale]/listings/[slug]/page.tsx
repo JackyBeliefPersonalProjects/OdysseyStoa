@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { InquiryForm } from '@/components/InquiryForm'
+import { turnstileSiteKey } from '@/lib/turnstile'
 import { inquiryLabels } from '@/components/inquiry-labels'
 import { RichText } from '@/components/RichText'
 import { alternates, getPageContext } from '@/i18n/server'
@@ -53,7 +54,13 @@ export default async function ListingPage({ params }: Props) {
         slots={{
           description: <RichText data={listing.description} />,
           inquiryForm: (
-            <InquiryForm listingId={listing.id} heading={ctx.t('detail.interested')} locale={ctx.locale} labels={inquiryLabels(ctx.t)} />
+            <InquiryForm
+              listingId={listing.id}
+              heading={ctx.t('detail.interested')}
+              locale={ctx.locale}
+              labels={inquiryLabels(ctx.t)}
+              turnstileSiteKey={turnstileSiteKey()}
+            />
           ),
           contact: (
             <div className="detail-contact">

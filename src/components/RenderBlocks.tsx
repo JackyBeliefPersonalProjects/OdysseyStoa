@@ -7,6 +7,7 @@ import type { Page } from '@/payload-types'
 import { resolveTheme } from '@/themes'
 import type { BlockOf } from '@/themes/types'
 import { InquiryForm } from './InquiryForm'
+import { turnstileSiteKey } from '@/lib/turnstile'
 import { inquiryLabels } from './inquiry-labels'
 import { ListingCards } from './ListingGrid'
 import { RichText } from './RichText'
@@ -87,7 +88,12 @@ export function RenderBlocks({ ctx, blocks }: { ctx: PageContext; blocks?: Page[
             return (
               <section key={key} className="section container narrow">
                 {block.intro && <p className="lead">{block.intro}</p>}
-                <InquiryForm locale={ctx.locale} labels={inquiryLabels(ctx.t)} heading={block.heading ?? ctx.t('inquiry.heading')} />
+                <InquiryForm
+                  locale={ctx.locale}
+                  labels={inquiryLabels(ctx.t)}
+                  heading={block.heading ?? ctx.t('inquiry.heading')}
+                  turnstileSiteKey={turnstileSiteKey()}
+                />
               </section>
             )
           case 'contactButtons':

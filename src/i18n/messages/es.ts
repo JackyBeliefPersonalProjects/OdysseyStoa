@@ -30,6 +30,8 @@ export const es: Messages = {
   'inquiry.thanks': 'Gracias, tu mensaje fue enviado. Te responderemos pronto.',
   'inquiry.invalid': 'Escribe tu nombre, un correo válido y un mensaje.',
   'inquiry.failed': 'Algo salió mal. Inténtalo de nuevo o contáctanos directamente.',
+  'inquiry.tooMany': 'Se enviaron demasiados mensajes desde tu conexión. Inténtalo de nuevo en unos minutos.',
+  'inquiry.verify': 'Completa la verificación de seguridad sobre el botón y vuelve a enviar.',
   'contact.heading': 'Contáctanos',
   'contact.copy': 'Copiar',
   'contact.copied': 'Copiado',

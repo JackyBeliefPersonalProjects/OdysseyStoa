@@ -18,7 +18,7 @@ WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 # Build-time only; the real secret is provided at runtime.
-RUN PAYLOAD_SECRET=build-time-placeholder DATABASE_URL=file:/tmp/build.db pnpm build
+RUN PAYLOAD_SECRET=build-time-placeholder-not-used-at-runtime DATABASE_URL=file:/tmp/build.db pnpm build
 
 FROM base AS runner
 WORKDIR /app
