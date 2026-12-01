@@ -707,7 +707,6 @@ export const matchmakingSeed: ContentBundle = {
       languages: ['zh-Hant', 'es'],
       navigation: [
         { label: L('Women', '女士', 'Mujeres'), href: '/listings?category=women' },
-        { label: L('Men', '男士', 'Hombres'), href: '/listings?category=men' },
         { label: L('How it works', '服務流程', 'Cómo funciona'), href: '/how-it-works' },
         { label: L('Visit us', '聯絡我們', 'Visítanos'), href: '/visit' },
       ],
