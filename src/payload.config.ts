@@ -28,6 +28,7 @@ import { onInit } from './lib/on-init'
 import { activePack } from './packs'
 import { seoForAdminsOnly } from './lib/seo-admin-only'
 import { healthEndpoint } from './lib/ops'
+import { siteEditEndpoints } from './lib/site-edit'
 import { payloadSecret } from './lib/secret'
 import { MAX_UPLOAD_BYTES } from './collections/Media'
 
@@ -75,7 +76,7 @@ export default buildConfig({
     ...odyssey.collections,
   ],
   globals: [createSite(odyssey.themes, odyssey.defaultTheme), createWording(), ...odyssey.globals],
-  endpoints: [...portabilityEndpoints, healthEndpoint],
+  endpoints: [...portabilityEndpoints, healthEndpoint, ...siteEditEndpoints],
   onInit,
   editor: lexicalEditor(),
   secret,
