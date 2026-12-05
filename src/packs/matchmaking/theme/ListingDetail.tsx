@@ -7,8 +7,8 @@ import { profileOf } from './profile'
 const HIDDEN = new Set(['age', 'consent'])
 
 /**
- * Member profile: a photo and short-video viewer on the left; name and age, about me, the profile facts, a
- * safety note and the "request an introduction" form on the right. Stacks on phones.
+ * Member profile: a photo and short-video viewer on the left; name and age, about me, the profile facts
+ * and the contact buttons on the right. Stacks on phones.
  */
 export function ListingDetail({ ctx, listing, listingType, facts, slots }: ListingDetailProps) {
   const cover = mediaUrl(listing.coverImage, 'hero')
@@ -88,11 +88,8 @@ export function ListingDetail({ ctx, listing, listingType, facts, slots }: Listi
             </dl>
           </section>
         ))}
-        <p className="mm-safety">{ctx.t('match.safety')}</p>
-        <aside className="contact-box mm-contact">
-          {slots.inquiryForm}
-          {slots.contact}
-        </aside>
+        {/* No inquiry form on member pages: visitors reach the matchmaker through the contact buttons. */}
+        <aside className="contact-box mm-contact">{slots.contact}</aside>
       </div>
     </article>
   )
