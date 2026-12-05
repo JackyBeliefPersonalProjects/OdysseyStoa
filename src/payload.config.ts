@@ -45,6 +45,8 @@ export default buildConfig({
     components: {
       // Big shortcut buttons for the things a shop owner does every week.
       beforeDashboard: ['@/components/admin/OwnerHome#OwnerHome'],
+      // Hides site-builder controls (API, versions, column pickers) from shop owners.
+      providers: ['@/components/admin/OwnerChrome#OwnerChrome'],
     },
   },
   i18n: {

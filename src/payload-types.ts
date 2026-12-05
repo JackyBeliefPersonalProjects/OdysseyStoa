@@ -426,15 +426,16 @@ export interface Branch {
   createdAt: string;
 }
 /**
- * What appears in the headline area. Lower order shows first; leave dates empty to show it all the time.
+ * What appears in the headline area, in this order: drag a row by its handle to move it. Leave the dates empty to show an entry all the time.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "spotlights".
  */
 export interface Spotlight {
   id: number;
+  _order?: string | null;
   /**
-   * Leave empty to use the listing or heading.
+   * Only you see it. Leave empty to use the listing or heading.
    */
   internalName?: string | null;
   /**
@@ -477,13 +478,14 @@ export interface Inquiry {
   createdAt: string;
 }
 /**
- * People shown in the "Team" block on your pages. Lower order shows first; the first person is shown largest.
+ * People shown in the "Team" block on your pages, in this order: drag a row by its handle to move it. The first person is shown largest.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "team-members".
  */
 export interface TeamMember {
   id: number;
+  _order?: string | null;
   name: string;
   role?: string | null;
   /**
@@ -800,6 +802,7 @@ export interface ListingsSelect<T extends boolean = true> {
  * via the `definition` "spotlights_select".
  */
 export interface SpotlightsSelect<T extends boolean = true> {
+  _order?: T;
   internalName?: T;
   listing?: T;
   badge?: T;
@@ -888,6 +891,7 @@ export interface BranchesSelect<T extends boolean = true> {
  * via the `definition` "team-members_select".
  */
 export interface TeamMembersSelect<T extends boolean = true> {
+  _order?: T;
   name?: T;
   role?: T;
   photo?: T;
@@ -1179,30 +1183,8 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
  */
 export interface Site {
   id: number;
-  name: string;
-  tagline?: string | null;
-  logo?: (number | null) | Media;
-  footerText?: string | null;
-  /**
-   * Used for sitemap and social cards. Falls back to PUBLIC_URL.
-   */
-  siteUrl?: string | null;
-  languages?: ('zh-Hant' | 'zh-Hans' | 'es' | 'ko' | 'ru')[] | null;
-  theme: 'classic' | 'midnight' | 'roastery' | 'harbour' | 'cedar' | 'velvet' | 'candlelight';
-  /**
-   * Hex value, e.g. #1f4d3a
-   */
-  accentColor?: string | null;
-  navigation?:
-    | {
-        label: string;
-        href: string;
-        id?: string | null;
-      }[]
-    | null;
-  email?: string | null;
   phone?: string | null;
-  address?: string | null;
+  email?: string | null;
   /**
    * Shown as one-tap buttons. WhatsApp: phone number with country code. Telegram: username. WeChat: your WeChat ID, plus a QR code image.
    */
@@ -1232,10 +1214,6 @@ export interface Site {
         id?: string | null;
       }[]
     | null;
-  /**
-   * Comma-separated emails. Requires SMTP settings.
-   */
-  inquiryRecipients?: string | null;
   business?: {
     streetAddress?: string | null;
     locality?: string | null;
@@ -1262,6 +1240,32 @@ export interface Site {
         }[]
       | null;
   };
+  address?: string | null;
+  /**
+   * Comma-separated emails. Requires SMTP settings.
+   */
+  inquiryRecipients?: string | null;
+  name: string;
+  tagline?: string | null;
+  logo?: (number | null) | Media;
+  footerText?: string | null;
+  /**
+   * Used for sitemap and social cards. Falls back to PUBLIC_URL.
+   */
+  siteUrl?: string | null;
+  languages?: ('zh-Hant' | 'zh-Hans' | 'es' | 'ko' | 'ru')[] | null;
+  theme: 'classic' | 'midnight' | 'roastery' | 'harbour' | 'cedar' | 'velvet' | 'candlelight';
+  /**
+   * Hex value, e.g. #1f4d3a
+   */
+  accentColor?: string | null;
+  navigation?:
+    | {
+        label: string;
+        href: string;
+        id?: string | null;
+      }[]
+    | null;
   metaTitle?: string | null;
   metaDescription?: string | null;
   ogImage?: (number | null) | Media;
@@ -1293,24 +1297,8 @@ export interface Wording {
  * via the `definition` "site_select".
  */
 export interface SiteSelect<T extends boolean = true> {
-  name?: T;
-  tagline?: T;
-  logo?: T;
-  footerText?: T;
-  siteUrl?: T;
-  languages?: T;
-  theme?: T;
-  accentColor?: T;
-  navigation?:
-    | T
-    | {
-        label?: T;
-        href?: T;
-        id?: T;
-      };
-  email?: T;
   phone?: T;
-  address?: T;
+  email?: T;
   contactChannels?:
     | T
     | {
@@ -1321,7 +1309,6 @@ export interface SiteSelect<T extends boolean = true> {
         placements?: T;
         id?: T;
       };
-  inquiryRecipients?: T;
   business?:
     | T
     | {
@@ -1343,6 +1330,23 @@ export interface SiteSelect<T extends boolean = true> {
               closes?: T;
               id?: T;
             };
+      };
+  address?: T;
+  inquiryRecipients?: T;
+  name?: T;
+  tagline?: T;
+  logo?: T;
+  footerText?: T;
+  siteUrl?: T;
+  languages?: T;
+  theme?: T;
+  accentColor?: T;
+  navigation?:
+    | T
+    | {
+        label?: T;
+        href?: T;
+        id?: T;
       };
   metaTitle?: T;
   metaDescription?: T;

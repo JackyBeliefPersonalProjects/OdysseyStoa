@@ -1,4 +1,5 @@
 import { ListingStatusBar as ListingStatusBar_1a7f22dfb754b1e29f534a018b2de21f } from '@/components/admin/ListingStatusBar'
+import { ListingSpotlightPanel as ListingSpotlightPanel_d10495ce0ae9f99086938d472457e22e } from '@/components/admin/ListingSpotlightPanel'
 import { AttributesField as AttributesField_e435a764244f674e3a0f4224df95548f } from '@/components/admin/AttributesField'
 import { RscEntryLexicalCell as RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
 import { RscEntryLexicalField as RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
@@ -28,15 +29,19 @@ import { MetaTitleComponent as MetaTitleComponent_a8a977ebc872c5d5ea7ee689724c08
 import { MetaDescriptionComponent as MetaDescriptionComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
 import { MetaImageComponent as MetaImageComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
 import { PreviewComponent as PreviewComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
+import { TimeField as TimeField_af71d6ceb9af548970f247c851161a7a } from '@/components/admin/TimeField'
+import { SummaryRowLabel as SummaryRowLabel_713b7766446e77223453233378f11fcf } from '@/components/admin/SummaryRowLabel'
 import { PageOwnerNotice as PageOwnerNotice_233b8ad602e2864b012439824bc23acf } from '@/components/admin/PageOwnerNotice'
 import { FieldRowLabel as FieldRowLabel_27b674fa9a7b0d506d587d21b2b9ce17 } from '@/components/admin/FieldRowLabel'
 import { WordingField as WordingField_26e34433fbf23b4708f3a9f0e6c1843a } from '@/components/admin/WordingField'
 import { OwnerHome as OwnerHome_c4c2c32e1d4f06165e5da37ba7e412ac } from '@/components/admin/OwnerHome'
+import { OwnerChrome as OwnerChrome_2fd7cf913d95f5b2b8c0a86e8ce1779c } from '@/components/admin/OwnerChrome'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 
 /** @type import('payload').ImportMap */
 export const importMap = {
   "@/components/admin/ListingStatusBar#ListingStatusBar": ListingStatusBar_1a7f22dfb754b1e29f534a018b2de21f,
+  "@/components/admin/ListingSpotlightPanel#ListingSpotlightPanel": ListingSpotlightPanel_d10495ce0ae9f99086938d472457e22e,
   "@/components/admin/AttributesField#AttributesField": AttributesField_e435a764244f674e3a0f4224df95548f,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalCell": RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalField": RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e,
@@ -66,9 +71,12 @@ export const importMap = {
   "@payloadcms/plugin-seo/client#MetaDescriptionComponent": MetaDescriptionComponent_a8a977ebc872c5d5ea7ee689724c0860,
   "@payloadcms/plugin-seo/client#MetaImageComponent": MetaImageComponent_a8a977ebc872c5d5ea7ee689724c0860,
   "@payloadcms/plugin-seo/client#PreviewComponent": PreviewComponent_a8a977ebc872c5d5ea7ee689724c0860,
+  "@/components/admin/TimeField#TimeField": TimeField_af71d6ceb9af548970f247c851161a7a,
+  "@/components/admin/SummaryRowLabel#SummaryRowLabel": SummaryRowLabel_713b7766446e77223453233378f11fcf,
   "@/components/admin/PageOwnerNotice#PageOwnerNotice": PageOwnerNotice_233b8ad602e2864b012439824bc23acf,
   "@/components/admin/FieldRowLabel#FieldRowLabel": FieldRowLabel_27b674fa9a7b0d506d587d21b2b9ce17,
   "@/components/admin/WordingField#WordingField": WordingField_26e34433fbf23b4708f3a9f0e6c1843a,
   "@/components/admin/OwnerHome#OwnerHome": OwnerHome_c4c2c32e1d4f06165e5da37ba7e412ac,
+  "@/components/admin/OwnerChrome#OwnerChrome": OwnerChrome_2fd7cf913d95f5b2b8c0a86e8ce1779c,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1
 }

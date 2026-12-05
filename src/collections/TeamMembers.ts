@@ -16,13 +16,15 @@ export const TeamMembers: CollectionConfig = {
   admin: {
     useAsTitle: 'name',
     group: GROUP_SHOP,
-    defaultColumns: ['name', 'role', 'branches', 'order', 'active'],
+    defaultColumns: ['name', 'role', 'active'],
     description: t(
-      'People shown in the "Team" block on your pages. Lower order shows first; the first person is shown largest.',
-      '页面「团队风采」区展示的人员。排序数字小的在前，第一位显示得最大。',
+      'People shown in the "Team" block on your pages, in this order: drag a row by its handle to move it. The first person is shown largest.',
+      '页面「团队风采」区展示的人员，顺序和这里一样：按住每行左边的把手拖动即可调整。第一位显示得最大。',
     ),
+    preview: () => '/',
   },
-  defaultSort: 'order',
+  orderable: true,
+  defaultSort: '_order',
   access: {
     read: ({ req }) => (req.user ? true : { active: { equals: true } }),
     create: isLoggedIn,
@@ -67,6 +69,7 @@ export const TeamMembers: CollectionConfig = {
     },
     branchesRelationField,
     { name: 'active', type: 'checkbox', defaultValue: true, label: t('Active', '启用'), admin: { position: 'sidebar' } },
-    { name: 'order', type: 'number', defaultValue: 0, label: t('Order', '排序'), admin: { position: 'sidebar' } },
+    // Replaced by drag-and-drop order; read once after the upgrade (see src/lib/on-init.ts).
+    { name: 'order', type: 'number', defaultValue: 0, label: t('Order', '排序'), admin: { hidden: true } },
   ],
 }

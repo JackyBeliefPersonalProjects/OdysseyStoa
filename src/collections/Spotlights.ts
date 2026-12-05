@@ -15,13 +15,16 @@ export const Spotlights: CollectionConfig = {
   admin: {
     useAsTitle: 'internalName',
     group: GROUP_DAILY,
-    defaultColumns: ['internalName', 'listing', 'badge', 'startsAt', 'endsAt', 'order'],
+    defaultColumns: ['internalName', 'badge', 'active', 'endsAt'],
     description: t(
-      'What appears in the headline area. Lower order shows first; leave dates empty to show it all the time.',
-      '头条区展示的内容。排序数字小的在前；不填日期则一直显示。',
+      'What appears in the headline area, in this order: drag a row by its handle to move it. Leave the dates empty to show an entry all the time.',
+      '头条区展示的内容，顺序和这里一样：按住每行左边的把手拖动即可调整。不填日期则一直显示。',
     ),
+    preview: () => '/',
   },
-  defaultSort: 'order',
+  // Drag-and-drop order in the list (Payload keeps it in a hidden `_order` field).
+  orderable: true,
+  defaultSort: '_order',
   access: {
     // Public reads are filtered to active entries by the site; the API only shows active ones too.
     read: ({ req }) => (req.user ? true : { active: { equals: true } }),
@@ -33,14 +36,24 @@ export const Spotlights: CollectionConfig = {
     {
       name: 'internalName',
       type: 'text',
-      label: t('Name (admin only)', '名称（仅后台）'),
-      admin: { description: t('Leave empty to use the listing or heading.', '留空则使用条目标题或头条标题。') },
+      label: t('Name in this list', '在这个列表里的名称'),
+      admin: { description: t('Only you see it. Leave empty to use the listing or heading.', '只有你能看到。留空则自动使用条目标题或头条标题。') },
       hooks: {
         beforeValidate: [
-          ({ value, data }) =>
-            (typeof value === 'string' && value.trim()) ||
-            (typeof data?.heading === 'string' && data.heading) ||
-            'Spotlight',
+          // Named after the chosen listing (or the heading) unless the owner typed a name.
+          async ({ value, data, req }) => {
+            if (typeof value === 'string' && value.trim()) return value.trim()
+            if (typeof data?.heading === 'string' && data.heading.trim()) return data.heading.trim()
+            const ref = data?.listing
+            const id = ref && typeof ref === 'object' ? (ref as { id?: number | string }).id : ref
+            if (id) {
+              const listing = await req.payload
+                .findByID({ collection: 'listings', id: id as number | string, depth: 0, draft: true, req, select: { title: true } })
+                .catch(() => null)
+              if (listing?.title) return listing.title
+            }
+            return 'Spotlight'
+          },
         ],
       },
     },
@@ -64,7 +77,9 @@ export const Spotlights: CollectionConfig = {
     },
     branchesRelationField,
     { name: 'active', type: 'checkbox', defaultValue: true, label: t('Active', '启用'), admin: { position: 'sidebar' } },
-    { name: 'order', type: 'number', defaultValue: 0, label: t('Order', '排序'), admin: { position: 'sidebar' } },
+    // Replaced by drag-and-drop order. Kept so sites made before that keep their order: it is
+    // read once, on the first start after the upgrade (see src/lib/on-init.ts).
+    { name: 'order', type: 'number', defaultValue: 0, label: t('Order', '排序'), admin: { hidden: true } },
     {
       name: 'startsAt',
       type: 'date',

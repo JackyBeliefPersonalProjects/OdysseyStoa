@@ -3,6 +3,7 @@ import { adminSees, isAdminField, isLoggedIn, publishedOrLoggedIn } from '@/acce
 import { slugField } from '@/fields/slug'
 import { branchesRelationField } from './Branches'
 import { t } from '@/lib/i18n'
+import { sitePath } from '@/lib/site-path'
 import { GROUP_DAILY } from '@/lib/admin-groups'
 import type { ListingFieldRegistry } from '@/listing-fields/registry'
 import type { ListingFieldDefinition } from '@/listing-fields/types'
@@ -30,6 +31,8 @@ export const createListings = (registry: ListingFieldRegistry, labels: Labels = 
       useAsTitle: 'title',
       group: GROUP_DAILY,
       defaultColumns: ['title', 'listingType', 'featured', 'comingSoon', 'soldOut', '_status', 'updatedAt'],
+      // "Preview" button next to Save: opens this entry on the website (once it is published).
+      preview: (doc, { locale }) => sitePath(`/listings/${String(doc.slug ?? '')}`, locale),
     },
     versions: { drafts: true },
     access: {
@@ -79,6 +82,11 @@ export const createListings = (registry: ListingFieldRegistry, labels: Labels = 
             },
           },
         ],
+      },
+      {
+        name: 'spotlightPanel',
+        type: 'ui',
+        admin: { components: { Field: '@/components/admin/ListingSpotlightPanel#ListingSpotlightPanel' } },
       },
       { name: 'title', type: 'text', required: true, localized: true, label: t('Title', '标题') },
       {
