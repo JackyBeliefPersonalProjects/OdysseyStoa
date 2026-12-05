@@ -1,5 +1,4 @@
 import type { CollectionConfig, Field, Plugin } from 'payload'
-import { hiddenFromOwner } from '@/access'
 import { t } from '@/lib/i18n'
 
 /** True when this deployment runs the matchmaking pack (read when the config is built). */
@@ -9,9 +8,10 @@ const isMatchmaking = () => process.env.ODYSSEY_PACK === 'matchmaking'
 const HIDDEN_FOR_MEMBERS = new Set(['listingType', 'categories', 'branches'])
 
 /**
- * Collections a matchmaking site does not use, left out of the shop owner's menu (admins keep
- * them): one address, one kind of entry, no team section on any page, and no message form
- * (visitors use the contact buttons), so nothing would ever arrive in Inquiries.
+ * Collections a matchmaking site does not use, left out of the admin for everyone, admins
+ * included: one address, one kind of entry, no team section on any page, and no message form
+ * (visitors use the contact buttons), so nothing would ever arrive in Inquiries. The data and the
+ * API stay; to bring one back, remove it from this list.
  */
 const UNUSED_MENU = new Set(['branches', 'categories', 'team-members', 'inquiries'])
 
@@ -70,7 +70,18 @@ export const memberAdmin: Plugin = (config) => ({
   collections: (config.collections ?? []).map((collection) => {
     if (collection.slug === 'listings') return withListingChanges(collection)
     if (isMatchmaking() && UNUSED_MENU.has(collection.slug)) {
-      return { ...collection, admin: { ...collection.admin, hidden: hiddenFromOwner } }
+      return { ...collection, admin: { ...collection.admin, hidden: true } }
+    }
+    // Spotlights can be limited to branches; with a single address that picker is noise.
+    if (isMatchmaking() && collection.slug === 'spotlights') {
+      return {
+        ...collection,
+        fields: collection.fields.map((field) =>
+          'name' in field && field.name === 'branches'
+            ? ({ ...field, admin: { ...field.admin, hidden: true } } as Field)
+            : field,
+        ),
+      }
     }
     if (
       collection.slug === 'media' &&
