@@ -431,6 +431,53 @@ const members: Member[] = [
   },
 ]
 
+/**
+ * Free "name: value" lines per member (the `specs` field), in English, Traditional Chinese and
+ * Spanish: star sign, neighbourhood and an ideal first date. All invented, like the rest.
+ */
+type Tri = [string, string, string]
+const ZODIAC: Record<string, Tri> = {
+  aries: ['Aries', '牡羊座', 'Aries'],
+  taurus: ['Taurus', '金牛座', 'Tauro'],
+  gemini: ['Gemini', '雙子座', 'Géminis'],
+  cancer: ['Cancer', '巨蟹座', 'Cáncer'],
+  leo: ['Leo', '獅子座', 'Leo'],
+  virgo: ['Virgo', '處女座', 'Virgo'],
+  libra: ['Libra', '天秤座', 'Libra'],
+  scorpio: ['Scorpio', '天蠍座', 'Escorpio'],
+  sagittarius: ['Sagittarius', '射手座', 'Sagitario'],
+  capricorn: ['Capricorn', '摩羯座', 'Capricornio'],
+  aquarius: ['Aquarius', '水瓶座', 'Acuario'],
+  pisces: ['Pisces', '雙魚座', 'Piscis'],
+}
+const SPEC_NAMES: Tri[] = [
+  ['Star sign', '星座', 'Signo'],
+  ['Neighborhood', '居住地區', 'Barrio'],
+  ['Ideal first date', '理想的第一次約會', 'Primera cita ideal'],
+]
+const memberSpecs: Record<string, { zodiac: keyof typeof ZODIAC; hood: Tri; date: Tri }> = {
+  sophia: { zodiac: 'virgo', hood: ['Long Island City', '長島市', 'Long Island City'], date: ['Dumplings in Flushing, then a bookstore', '法拉盛吃餃子，再逛書店', 'Dumplings en Flushing y luego una librería'] },
+  isabella: { zodiac: 'leo', hood: ['Washington Heights', '華盛頓高地', 'Washington Heights'], date: ['A salsa class and late tacos', '一堂騷莎舞課加宵夜塔可', 'Una clase de salsa y tacos tarde'] },
+  meilin: { zodiac: 'gemini', hood: ['Williamsburg', '威廉斯堡', 'Williamsburg'], date: ['A photo walk and bubble tea', '邊散步邊拍照，再喝杯珍奶', 'Un paseo de fotos y té de burbujas'] },
+  camila: { zodiac: 'libra', hood: ['West Village', '西村', 'West Village'], date: ['A jazz bar with a good table', '找間有好位子的爵士酒吧', 'Un bar de jazz con buena mesa'] },
+  hannah: { zodiac: 'sagittarius', hood: ['Park Slope', '公園坡', 'Park Slope'], date: ['Coffee and a walk in Prospect Park', '喝咖啡，再去展望公園散步', 'Café y un paseo por Prospect Park'] },
+  olivia: { zodiac: 'taurus', hood: ['Upper West Side', '上西城', 'Upper West Side'], date: ['A Broadway matinee and a glass of wine', '看場百老匯午場，再喝杯紅酒', 'Una matiné en Broadway y una copa de vino'] },
+  grace: { zodiac: 'pisces', hood: ['Chelsea', '雀兒喜', 'Chelsea'], date: ['A gallery opening, then dumplings', '看畫廊開幕展，再去吃餃子', 'Una inauguración de galería y luego dumplings'] },
+  valentina: { zodiac: 'aries', hood: ['Astoria', '阿斯托利亞', 'Astoria'], date: ['Fresh pastries and a record shop', '剛出爐的麵包，再逛唱片行', 'Pan recién hecho y una tienda de discos'] },
+  ava: { zodiac: 'cancer', hood: ['Harlem', '哈林區', 'Harlem'], date: ['Live jazz uptown', '上城聽現場爵士', 'Jazz en vivo en el norte de la ciudad'] },
+  natalia: { zodiac: 'capricorn', hood: ['Brighton Beach', '布萊頓海灘', 'Brighton Beach'], date: ['A chamber concert and a boardwalk stroll', '聽室內樂音樂會，再去木棧道散步', 'Un concierto de cámara y un paseo por el malecón'] },
+  jasmine: { zodiac: 'aquarius', hood: ['Jersey City', '澤西市', 'Jersey City'], date: ['A board-game café', '去桌遊咖啡館', 'Un café de juegos de mesa'] },
+  lucia: { zodiac: 'scorpio', hood: ['Upper East Side', '上東城', 'Upper East Side'], date: ['Tapas and the opera', '吃西班牙小菜，再聽歌劇', 'Tapas y ópera'] },
+}
+const specsOf = (m: Member, lang: 0 | 1 | 2) => {
+  const s = memberSpecs[m.key]
+  if (!s) return undefined
+  return [ZODIAC[s.zodiac], s.hood, s.date].map((value, i) => ({ name: SPEC_NAMES[i][lang], value: value[lang] }))
+}
+
+/** Sample members shown as "Coming soon": profile approved, not yet open for introductions. */
+const UPCOMING = new Set(['hannah', 'jasmine'])
+
 const memberListing = (m: Member) => ({
   id: `l-${m.key}`,
   _status: 'published',
@@ -438,7 +485,11 @@ const memberListing = (m: Member) => ({
   listingType: 'type-members',
   featured: m.featured ?? false,
   soldOut: m.matched ?? false,
+  comingSoon: UPCOMING.has(m.key),
   coverImage: `m-${m.key}`,
+  // Two more pictures and a short clip per member (mock media, see scripts/pack-art/matchmaking/extras.ts).
+  gallery: [`m-${m.key}-2`, `m-${m.key}-3`],
+  video: `v-${m.key}`,
   title: L(m.name, m.zhName ?? m.name, m.name),
   summary: L(...m.summary),
   description: richL(...m.about),
@@ -450,8 +501,10 @@ const memberListing = (m: Member) => ({
     ethnicity: m.ethnicity,
     skinTone: m.skinTone,
     languages: m.languages,
+    specs: specsOf(m, 0),
     consent: true,
   },
+  localizedAttributes: { 'zh-Hant': { specs: specsOf(m, 1) }, es: { specs: specsOf(m, 2) } },
 })
 
 /** A heading followed by paragraphs, as Lexical rich text. */
@@ -596,7 +649,18 @@ export const matchmakingSeed: ContentBundle = {
         '溫暖燈光酒廊中兩只雞尾酒杯輕碰的插畫',
         'Ilustración de dos copas brindando en un lounge con luz cálida',
       ),
-      ...members.map((m) => portrait(`m-${m.key}`, `member-${m.key}.jpg`, m.name)),
+      ...members.flatMap((m) => [
+        portrait(`m-${m.key}`, `member-${m.key}.jpg`, m.name),
+        portrait(`m-${m.key}-2`, `member-${m.key}-2.jpg`, m.name),
+        portrait(`m-${m.key}-3`, `member-${m.key}-3.jpg`, m.name),
+        media(
+          `v-${m.key}`,
+          `member-${m.key}.mp4`,
+          `Sample short video for ${m.name}'s profile`,
+          `${m.name} 的示例短影片`,
+          `Video corto de ejemplo del perfil de ${m.name}`,
+        ),
+      ]),
       portrait('m-evelyn', 'team-evelyn.jpg', 'Evelyn'),
       portrait('m-rosa', 'team-rosa.jpg', 'Rosa'),
       portrait('m-iris', 'team-iris.jpg', 'Iris'),
@@ -688,6 +752,17 @@ export const matchmakingSeed: ContentBundle = {
               opt('russian', 'Russian', '俄文', 'Ruso'),
               opt('hindi', 'Hindi', '印地文', 'Hindi'),
             ],
+          },
+          {
+            name: 'specs',
+            label: L('More about me', '更多資料', 'Más sobre mí'),
+            type: 'pairs',
+            translatable: true,
+            helpText: L(
+              'Any extra facts, one per line, as a name and a value: "Star sign" and "Leo", "Neighborhood" and "Harlem".',
+              '任何補充資料，一行一項，分別填名稱和內容：例如「星座」和「獅子座」、「居住地區」和「哈林區」。',
+              'Datos extra, uno por línea, con nombre y valor: «Signo» y «Leo», «Barrio» y «Harlem».',
+            ),
           },
           {
             name: 'consent',

@@ -74,7 +74,7 @@ export function Spotlight(props: {
       <div className="container">
         <p className="mm-eyebrow">{ctx.site.name}</p>
         <h2>{heading ?? ctx.t('spotlight.heading')}</h2>
-        <AutoScroll className="mm-spot-track" labels={autoScrollLabels(ctx.t)} intervalMs={4500}>
+        <AutoScroll className="mm-spot-track" labels={autoScrollLabels(ctx.t)} intervalMs={2250}>
           {items.map((item) => (
             <Item key={item.key} ctx={ctx} item={item} />
           ))}

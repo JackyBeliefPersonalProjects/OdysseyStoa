@@ -13,6 +13,10 @@ type Search = Record<string, string | string[] | undefined>
 type Props = { params: Promise<{ locale: string }>; searchParams: Promise<Search> }
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? ''
 
+const UPCOMING: Where = { comingSoon: { equals: true } }
+/** Everything not marked "Coming soon" (listings saved before the field existed have no value). */
+const ONLINE: Where = { or: [{ comingSoon: { equals: false } }, { comingSoon: { exists: false } }] }
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const ctx = await getPageContext((await params).locale)
   return { title: ctx.t('listings.title'), alternates: alternates(ctx, '/listings') }
@@ -31,6 +35,13 @@ export default async function ListingsIndex({ params, searchParams }: Props) {
   const category = categories.docs.find((c) => c.slug === one(sp.category))
   const q = one(sp.q).slice(0, 100)
   const page = Math.max(1, Number(one(sp.page)) || 1)
+
+  // Status filter: "online" (already available) or "upcoming" (marked Coming soon). The picker is
+  // only shown when the site has something upcoming, so other sites keep a short filter bar.
+  const status = one(sp.status) === 'online' || one(sp.status) === 'upcoming' ? one(sp.status) : ''
+  const hasUpcoming =
+    Boolean(status) ||
+    (await fetchListings(UPCOMING, { locale, limit: 1, branch: ctx.branch })).totalDocs > 0
 
   // Custom-field filters (f_<name>) only apply once a type is chosen.
   const filterDefs = ((type?.fields ?? []) as ListingFieldDefinition[]).filter((d) => {
@@ -53,6 +64,7 @@ export default async function ListingsIndex({ params, searchParams }: Props) {
         ...(type ? [{ listingType: { equals: type.id } }] : []),
         ...(category ? [{ categories: { contains: category.id } }] : []),
         ...(q ? [{ title: { like: q } }] : []),
+        ...(status === 'upcoming' ? [UPCOMING] : status === 'online' ? [ONLINE] : []),
         ...customWhere,
       ],
     },
@@ -87,6 +99,13 @@ export default async function ListingsIndex({ params, searchParams }: Props) {
                 {c.title}
               </option>
             ))}
+          </select>
+        )}
+        {hasUpcoming && (
+          <select name="status" defaultValue={status} aria-label={t('listings.status.any')}>
+            <option value="">{t('listings.status.any')}</option>
+            <option value="online">{t('listings.status.online')}</option>
+            <option value="upcoming">{t('listing.comingSoon')}</option>
           </select>
         )}
         {filterDefs.map((def) =>

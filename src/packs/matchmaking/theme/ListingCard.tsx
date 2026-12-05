@@ -19,8 +19,11 @@ export function ListingCard({
 }) {
   const img = mediaUrl(listing.coverImage, 'hero')
   const p = profileOf(ctx, listing, listingType)
+  // "Coming soon" wins over "currently matched": a profile cannot be both.
+  const upcoming = Boolean(listing.comingSoon)
+  const paused = Boolean(listing.soldOut) && !upcoming
   return (
-    <article className={`card mm-card${listing.soldOut ? ' is-paused' : ''}`}>
+    <article className={`card mm-card${upcoming ? ' is-upcoming' : paused ? ' is-paused' : ''}`}>
       <Link href={ctx.href(`/listings/${listing.slug}`)} className="card-link">
         <div className="mm-card-media">
           {img ? (
@@ -29,10 +32,11 @@ export function ListingCard({
           ) : (
             <div className="card-placeholder" />
           )}
-          {p.hasVideo && !listing.soldOut && (
+          {p.hasVideo && !paused && !upcoming && (
             <span className="mm-badge">{ctx.t('match.hasVideo')}</span>
           )}
-          {listing.soldOut && <span className="mm-paused">{ctx.t('listing.soldOut')}</span>}
+          {upcoming && <span className="mm-soon">{ctx.t('listing.comingSoon')}</span>}
+          {paused && <span className="mm-paused">{ctx.t('listing.soldOut')}</span>}
           <div className="mm-card-name">
             <h3>{listing.title}</h3>
             {p.age && <span className="mm-age">{p.age}</span>}

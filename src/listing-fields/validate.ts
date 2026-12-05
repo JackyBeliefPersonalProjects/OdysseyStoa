@@ -33,8 +33,9 @@ export const validateListingData = (
       continue
     }
     const result = fieldType.parse(value, def)
-    if (result.ok) data[def.name] = result.value
-    else errors[def.name] = `${def.label} ${result.error}`
+    if (!result.ok) errors[def.name] = `${def.label} ${result.error}`
+    else if (!isEmpty(result.value)) data[def.name] = result.value
+    else if (def.required) errors[def.name] = `${def.label} is required`
   }
 
   return { data, errors }

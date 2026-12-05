@@ -82,7 +82,11 @@ export const listingJsonLd = (ctx: PageContext, listing: Listing, listingType: L
             '@type': 'Offer',
             price,
             priceCurrency: 'USD',
-            availability: listing.soldOut ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock',
+            availability: listing.comingSoon
+              ? 'https://schema.org/PreOrder'
+              : listing.soldOut
+                ? 'https://schema.org/OutOfStock'
+                : 'https://schema.org/InStock',
           }
         : undefined,
     provider: type === 'Service' ? { '@type': activePack.schemaOrg?.business ?? 'LocalBusiness', name: ctx.site.name } : undefined,

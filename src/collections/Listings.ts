@@ -29,7 +29,7 @@ export const createListings = (registry: ListingFieldRegistry, labels: Labels = 
     admin: {
       useAsTitle: 'title',
       group: GROUP_DAILY,
-      defaultColumns: ['title', 'listingType', 'featured', 'soldOut', '_status', 'updatedAt'],
+      defaultColumns: ['title', 'listingType', 'featured', 'comingSoon', 'soldOut', '_status', 'updatedAt'],
     },
     versions: { drafts: true },
     access: {
@@ -64,6 +64,19 @@ export const createListings = (registry: ListingFieldRegistry, labels: Labels = 
             type: 'checkbox',
             label: t('Featured', '精选'),
             admin: { width: '50%', description: t('Shown first and in picks.', '优先展示。') },
+          },
+          {
+            name: 'comingSoon',
+            type: 'checkbox',
+            defaultValue: false,
+            label: t('Coming soon', '即将上线'),
+            admin: {
+              width: '50%',
+              description: t(
+                'Shown with a "Coming soon" mark. Visitors can filter by it. Untick it when it is available.',
+                '显示时带「即将上线」标记，访客可以按它筛选。正式上线后取消勾选。',
+              ),
+            },
           },
         ],
       },

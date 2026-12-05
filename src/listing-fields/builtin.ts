@@ -1,4 +1,4 @@
-import type { ListingFieldType, ValidationResult } from './types'
+import type { ListingFieldType, SpecPair, ValidationResult } from './types'
 
 const ok = (value: unknown): ValidationResult => ({ ok: true, value })
 const fail = (error: string): ValidationResult => ({ ok: false, error })
@@ -8,6 +8,22 @@ const optionValues = (def: { options?: { value: string }[] | null }) =>
 
 const optionLabel = (def: { options?: { label: string; value: string }[] | null }, v: string) =>
   def.options?.find((o) => o.value === v)?.label ?? v
+
+export const MAX_PAIRS = 30
+const PAIR_NAME_MAX = 60
+const PAIR_VALUE_MAX = 200
+
+/** The well-formed pairs of a stored value (anything else is ignored). */
+export const pairsOf = (value: unknown): SpecPair[] =>
+  Array.isArray(value)
+    ? value.flatMap((row) => {
+        if (!row || typeof row !== 'object') return []
+        const { name, value: v } = row as Record<string, unknown>
+        return typeof name === 'string' && typeof v === 'string' && name.trim() && v.trim()
+          ? [{ name: name.trim(), value: v.trim() }]
+          : []
+      })
+    : []
 
 export const builtinListingFieldTypes: ListingFieldType[] = [
   {
@@ -132,5 +148,36 @@ export const builtinListingFieldTypes: ListingFieldType[] = [
         ? String(v)
         : d.toLocaleDateString(ctx?.intl ?? 'en-US', { dateStyle: 'medium', timeZone: 'UTC' })
     },
+  },
+  {
+    // Free "name: value" lines the owner writes per listing, like a phone's "Color: Red",
+    // "Memory: 128 GB". Unlike the other types, the names are not fixed on the listing type.
+    type: 'pairs',
+    label: { en: 'Specs (name: value list)', zh: '规格（名称：值 列表）' },
+    filterMode: 'none',
+    translatable: true,
+    input: 'pairs',
+    parse: (raw) => {
+      if (!Array.isArray(raw)) return fail('must be a list of name and value pairs')
+      const out: SpecPair[] = []
+      for (const row of raw) {
+        if (!row || typeof row !== 'object') return fail('must be a list of name and value pairs')
+        const { name, value } = row as Record<string, unknown>
+        const n = typeof name === 'string' ? name.trim() : ''
+        const v = typeof value === 'string' ? value.trim() : typeof value === 'number' ? String(value) : ''
+        if (!n && !v) continue // an empty line in the editor
+        if (!n || !v) return fail('needs both a name and a value on every line')
+        if (n.length > PAIR_NAME_MAX) return fail(`names can be at most ${PAIR_NAME_MAX} characters`)
+        if (v.length > PAIR_VALUE_MAX) return fail(`values can be at most ${PAIR_VALUE_MAX} characters`)
+        out.push({ name: n, value: v })
+      }
+      if (out.length > MAX_PAIRS) return fail(`can have at most ${MAX_PAIRS} lines`)
+      return ok(out)
+    },
+    format: (v) =>
+      pairsOf(v)
+        .map((p) => `${p.name}: ${p.value}`)
+        .join(' · '),
+    rows: (v) => pairsOf(v).map((p) => ({ label: p.name, value: p.value })),
   },
 ]
