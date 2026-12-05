@@ -43,6 +43,9 @@ export const contactChannelsField = (): Field => ({
   label: t('Contact buttons', '联系按钮'),
   labels: { singular: t('Channel', '渠道'), plural: t('Channels', '渠道') },
   admin: {
+    // Folded by default, each row titled "WhatsApp · +1 212…": the list stays short on a phone.
+    initCollapsed: true,
+    components: { RowLabel: '@/components/admin/SummaryRowLabel#SummaryRowLabel' },
     description: t(
       'Shown as one-tap buttons. WhatsApp: phone number with country code. Telegram: username. WeChat: your WeChat ID, plus a QR code image.',
       '显示为一键联系按钮。WhatsApp 填带国家区号的手机号；Telegram 填用户名；微信填微信号，并上传二维码图片。',
@@ -84,6 +87,9 @@ export const contactChannelsField = (): Field => ({
   ],
 })
 
+/** A time picker for the opening hours (stored as "HH:MM" text, as before). */
+const TIME_FIELD = '@/components/admin/TimeField#TimeField'
+
 /** Address, coordinates, time zone and opening hours. Used by Site settings and by each branch. */
 export const businessField = (label: false | Record<string, string> = false): Field =>
   ({ ...{
@@ -103,11 +109,14 @@ export const businessField = (label: false | Record<string, string> = false): Fi
       fields: [
         { name: 'region', type: 'text', label: t('State', '州'), defaultValue: 'NY' },
         { name: 'postalCode', type: 'text', label: t('ZIP code', '邮编') },
-        { name: 'country', type: 'text', label: t('Country', '国家'), defaultValue: 'US' },
+        { name: 'country', type: 'text', label: t('Country', '国家'), defaultValue: 'US', admin: { condition: adminSees } },
       ],
     },
+    // Search-engine details (map position, price range, time zone…) are set once by the site
+    // builder: shown to admins only, so shop owners see just the address and the hours.
     {
       type: 'row',
+      admin: { condition: adminSees },
       fields: [
         { name: 'latitude', type: 'number', label: t('Latitude', '纬度') },
         { name: 'longitude', type: 'number', label: t('Longitude', '经度') },
@@ -118,19 +127,24 @@ export const businessField = (label: false | Record<string, string> = false): Fi
       name: 'serviceArea',
       type: 'text',
       label: t('Service area (for home visits)', '服务区域（上门服务）'),
-      admin: { description: t('e.g. Queens, Brooklyn, Manhattan', '例如 Queens, Brooklyn, Manhattan') },
+      admin: { condition: adminSees, description: t('e.g. Queens, Brooklyn, Manhattan', '例如 Queens, Brooklyn, Manhattan') },
     },
     {
       name: 'timeZone',
       type: 'text',
       defaultValue: 'America/New_York',
       label: t('Time zone', '时区'),
-      admin: { description: t('Used for "Open now". IANA name, e.g. America/New_York', '用于显示「营业中」。IANA 名称，例如 America/New_York') },
+      admin: {
+        condition: adminSees,
+        description: t('Used for "Open now". IANA name, e.g. America/New_York', '用于显示「营业中」。IANA 名称，例如 America/New_York'),
+      },
     },
     {
       name: 'openingHours',
       type: 'array',
       label: t('Opening hours', '营业时间'),
+      labels: { singular: t('Time slot', '时段'), plural: t('Time slots', '时段') },
+      admin: { components: { RowLabel: '@/components/admin/SummaryRowLabel#SummaryRowLabel' } },
       fields: [
         {
           type: 'row',
@@ -143,8 +157,8 @@ export const businessField = (label: false | Record<string, string> = false): Fi
               label: t('Days', '星期'),
               options: DAYS.map((d) => ({ value: d, label: t(...dayLabels[d]) })),
             },
-            { name: 'opens', type: 'text', required: true, label: t('Opens (HH:MM)', '开门（HH:MM）'), validate: hhmm },
-            { name: 'closes', type: 'text', required: true, label: t('Closes (HH:MM)', '关门（HH:MM）'), validate: hhmm },
+            { name: 'opens', type: 'text', required: true, label: t('Opens', '开门'), validate: hhmm, admin: { components: { Field: TIME_FIELD } } },
+            { name: 'closes', type: 'text', required: true, label: t('Closes', '关门'), validate: hhmm, admin: { components: { Field: TIME_FIELD } } },
           ],
         },
       ],
@@ -158,7 +172,7 @@ export const businessField = (label: false | Record<string, string> = false): Fi
 export const createSite = (themes: ThemeManifest[], defaultTheme?: string): GlobalConfig => ({
   slug: 'site',
   label: t('Site settings', '站点设置'),
-  admin: { group: GROUP_SHOP },
+  admin: { group: GROUP_SHOP, preview: () => '/' },
   // Shop owners edit name, contact, hours and footer; languages, look, menu, web address and SEO
   // defaults stay with the admin (hidden from owners and locked on the server).
   access: { read: anyone, update: isLoggedIn },
@@ -167,7 +181,43 @@ export const createSite = (themes: ThemeManifest[], defaultTheme?: string): Glob
       type: 'tabs',
       tabs: [
         {
-          label: t('General', '基本信息'),
+          // First tab: what a shop owner changes most. Phone, contact buttons, address and hours
+          // used to sit on two tabs ("Contact" and "Business info").
+          label: t('Contact & hours', '联系方式与营业时间'),
+          description: t(
+            'How visitors reach you and when you are open. Keep the address the same as on Google Maps.',
+            '访客怎么联系你、什么时候营业。地址请和 Google 地图上的保持一致。',
+          ),
+          fields: [
+            {
+              type: 'row',
+              fields: [
+                { name: 'phone', type: 'text', label: t('Phone', '电话') },
+                { name: 'email', type: 'email', label: t('Public email', '公开邮箱') },
+              ],
+            },
+            // Address and hours before the (longer) list of contact buttons.
+            businessField(t('Address and opening hours', '地址和营业时间')),
+            contactChannelsField(),
+            {
+              name: 'address',
+              type: 'textarea',
+              label: t('Address line in the footer (optional)', '页脚显示的地址（可选）'),
+              admin: { condition: adminSees },
+            },
+            {
+              name: 'inquiryRecipients',
+              type: 'text',
+              label: t('Send new inquiries to', '新询盘通知邮箱'),
+              admin: {
+                condition: adminSees,
+                description: t('Comma-separated emails. Requires SMTP settings.', '多个邮箱用逗号分隔，需要配置 SMTP。'),
+              },
+            },
+          ],
+        },
+        {
+          label: t('Name & logo', '站名与 Logo'),
           fields: [
             { name: 'name', type: 'text', required: true, localized: true, defaultValue: 'My Business', label: t('Site name', '站点名称') },
             { name: 'tagline', type: 'text', localized: true, label: t('Tagline', '标语') },
@@ -237,31 +287,6 @@ export const createSite = (themes: ThemeManifest[], defaultTheme?: string): Glob
               ],
             },
           ].map(adminOnly),
-        },
-        {
-          label: t('Contact', '联系方式'),
-          fields: [
-            { name: 'email', type: 'email', label: t('Public email', '公开邮箱') },
-            { name: 'phone', type: 'text', label: t('Phone', '电话') },
-            { name: 'address', type: 'textarea', label: t('Address', '地址') },
-            contactChannelsField(),
-            {
-              name: 'inquiryRecipients',
-              type: 'text',
-              label: t('Send new inquiries to', '新询盘通知邮箱'),
-              admin: { description: t('Comma-separated emails. Requires SMTP settings.', '多个邮箱用逗号分隔，需要配置 SMTP。') },
-            },
-          ],
-        },
-        {
-          label: t('Business info', '商家信息'),
-          description: t(
-            'Used for Google local results (structured data). Keep it identical to your Google Business Profile.',
-            '用于 Google 本地搜索（结构化数据），请与 Google 商家资料保持完全一致。',
-          ),
-          fields: [
-            businessField(),
-          ],
         },
         {
           label: t('SEO', 'SEO'),

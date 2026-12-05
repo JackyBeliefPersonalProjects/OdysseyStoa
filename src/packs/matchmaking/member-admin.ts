@@ -1,4 +1,5 @@
 import type { CollectionConfig, Field, Plugin } from 'payload'
+import { hiddenFromOwner } from '@/access'
 import { t } from '@/lib/i18n'
 
 /** True when this deployment runs the matchmaking pack (read when the config is built). */
@@ -6,6 +7,9 @@ const isMatchmaking = () => process.env.ODYSSEY_PACK === 'matchmaking'
 
 /** Listing fields a matchmaking owner never needs: one kind of entry, no categories, one address. */
 const HIDDEN_FOR_MEMBERS = new Set(['listingType', 'categories', 'branches'])
+
+/** Collections a matchmaking site does not use, left out of the shop owner's menu. */
+const UNUSED_MENU = new Set(['branches', 'categories'])
 
 /** A short video on a listing (a member's intro clip). Shown only in the matchmaking admin. */
 export const videoField: Field = {
@@ -61,6 +65,10 @@ export const memberAdmin: Plugin = (config) => ({
   ...config,
   collections: (config.collections ?? []).map((collection) => {
     if (collection.slug === 'listings') return withListingChanges(collection)
+    // One address and one kind of entry: owners never need these two menu entries. Admins keep them.
+    if (isMatchmaking() && UNUSED_MENU.has(collection.slug)) {
+      return { ...collection, admin: { ...collection.admin, hidden: hiddenFromOwner } }
+    }
     if (
       collection.slug === 'media' &&
       collection.upload &&

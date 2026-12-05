@@ -39,6 +39,8 @@ ODYSSEY_PACK=$PACK
 SEED_ON_FIRST_START=false
 THEME_PREVIEW=$STAGING
 INQUIRY_RATE_LIMIT=5
+# Admin language for browsers that have not picked one: en, zh, or empty to follow the browser.
+ADMIN_DEFAULT_LANGUAGE=
 
 PAYLOAD_SECRET=$(rand)
 # Lets deploy.sh / restore.sh call the admin API from inside the container only.

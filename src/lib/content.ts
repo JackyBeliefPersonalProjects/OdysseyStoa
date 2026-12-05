@@ -113,7 +113,7 @@ export async function getSpotlightItems(opts: { locale: Locale; limit: number; f
         { or: [{ endsAt: { exists: false } }, { endsAt: { greater_than: now } }] },
       ],
     },
-    sort: ['order', '-updatedAt'],
+    sort: ['_order', 'order', '-updatedAt'],
     // Filtered by branch below, so fetch a few more than needed.
     limit: opts.branch ? opts.limit * 4 : opts.limit,
     depth: 2,
@@ -158,7 +158,7 @@ export async function getTeamMembers(opts: { locale: Locale; limit: number; bran
   const { docs } = await payload.find({
     collection: 'team-members',
     where: { active: { equals: true } },
-    sort: ['order', 'createdAt'],
+    sort: ['_order', 'order', 'createdAt'],
     limit: opts.branch ? opts.limit * 4 : opts.limit,
     depth: 1,
     locale: opts.locale,

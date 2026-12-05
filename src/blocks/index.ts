@@ -8,7 +8,7 @@ const linkFields = (prefix: string) => [
 
 export const HeroBlock: Block = {
   slug: 'hero',
-  labels: { singular: t('Hero', '首屏横幅'), plural: t('Heroes', '首屏横幅') },
+  labels: { singular: t('Top banner: big picture and headline', '顶部大图和标语'), plural: t('Top banners', '顶部大图和标语') },
   fields: [
     { name: 'heading', type: 'text', required: true, label: t('Heading', '标题'), localized: true },
     { name: 'subheading', type: 'textarea', label: t('Subheading', '副标题'), localized: true },
@@ -19,13 +19,13 @@ export const HeroBlock: Block = {
 
 export const ContentBlock: Block = {
   slug: 'content',
-  labels: { singular: t('Rich text', '富文本'), plural: t('Rich text', '富文本') },
+  labels: { singular: t('Text section', '一段文字'), plural: t('Text sections', '文字段落') },
   fields: [{ name: 'body', type: 'richText', required: true, label: t('Content', '内容'), localized: true }],
 }
 
 export const ListingGridBlock: Block = {
   slug: 'listingGrid',
-  labels: { singular: t('Listing grid', '商品/服务列表'), plural: t('Listing grids', '商品/服务列表') },
+  labels: { singular: t('Row of your items (filled in automatically)', '商品/会员列表（自动显示）'), plural: t('Rows of items', '商品/会员列表') },
   fields: [
     { name: 'heading', type: 'text', label: t('Heading', '标题'), localized: true },
     { name: 'listingType', type: 'relationship', relationTo: 'listing-types', label: t('Listing type', '类型') },
@@ -37,7 +37,7 @@ export const ListingGridBlock: Block = {
 
 export const CallToActionBlock: Block = {
   slug: 'cta',
-  labels: { singular: t('Call to action', '行动号召'), plural: t('Calls to action', '行动号召') },
+  labels: { singular: t('Closing line with a button', '结尾的一句话和按钮'), plural: t('Closing lines', '结尾的一句话和按钮') },
   fields: [
     { name: 'heading', type: 'text', required: true, label: t('Heading', '标题'), localized: true },
     { name: 'text', type: 'textarea', label: t('Text', '文字'), localized: true },
@@ -47,7 +47,7 @@ export const CallToActionBlock: Block = {
 
 export const ContactFormBlock: Block = {
   slug: 'contactForm',
-  labels: { singular: t('Contact form', '联系表单'), plural: t('Contact forms', '联系表单') },
+  labels: { singular: t('Message form', '留言表单'), plural: t('Message forms', '留言表单') },
   fields: [
     { name: 'heading', type: 'text', localized: true, label: t('Heading (optional)', '标题（可选）') },
     { name: 'intro', type: 'textarea', label: t('Intro', '说明'), localized: true },
@@ -67,7 +67,7 @@ export const VisitBlock: Block = {
 /** The "headline" area: current Spotlight entries, styled by the active theme. */
 export const SpotlightBlock: Block = {
   slug: 'spotlight',
-  labels: { singular: t('Spotlight (headline area)', '头条推荐区'), plural: t('Spotlights', '头条推荐区') },
+  labels: { singular: t('Headline picks (chosen under "Spotlights")', '头条推荐区（内容在「头条推荐」里选）'), plural: t('Headline picks', '头条推荐区') },
   fields: [
     { name: 'heading', type: 'text', localized: true, label: t('Heading', '标题') },
     {
@@ -95,7 +95,7 @@ export const SpotlightBlock: Block = {
 /** The people behind the counter, from Content → Team, for the branch being viewed. */
 export const TeamBlock: Block = {
   slug: 'team',
-  labels: { singular: t('Team (meet the people)', '团队风采'), plural: t('Team', '团队风采') },
+  labels: { singular: t('Team (people come from "Team")', '团队风采（人员在「团队」里改）'), plural: t('Team', '团队风采') },
   fields: [
     { name: 'heading', type: 'text', localized: true, label: t('Heading', '标题') },
     { name: 'intro', type: 'textarea', localized: true, label: t('Intro', '说明') },
@@ -105,7 +105,7 @@ export const TeamBlock: Block = {
 
 export const ContactButtonsBlock: Block = {
   slug: 'contactButtons',
-  labels: { singular: t('Contact buttons', '联系按钮'), plural: t('Contact buttons', '联系按钮') },
+  labels: { singular: t('Contact buttons (WhatsApp, WeChat…)', '联系按钮（WhatsApp、微信等）'), plural: t('Contact buttons', '联系按钮') },
   fields: [
     { name: 'heading', type: 'text', localized: true, label: t('Heading', '标题') },
     { name: 'intro', type: 'textarea', localized: true, label: t('Intro', '说明') },

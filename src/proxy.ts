@@ -19,8 +19,29 @@ import { THEME_COOKIE, THEME_PARAM, isThemeId, themePreviewEnabled } from '@/lib
  */
 const YEAR = 60 * 60 * 24 * 365
 
+/**
+ * Admin language. Payload picks it from its `payload-lng` cookie, else from the browser's
+ * language. With ADMIN_DEFAULT_LANGUAGE set (e.g. "zh"), a browser that has not chosen a language
+ * yet gets that one, so shop owners land in their language whatever their phone is set to. They
+ * can still switch on the Account page (which sets the cookie).
+ */
+const ADMIN_LANGUAGES = new Set(['en', 'zh'])
+const LANGUAGE_COOKIE = 'payload-lng'
+
+const adminLanguage = (req: NextRequest): NextResponse => {
+  const wanted = process.env.ADMIN_DEFAULT_LANGUAGE?.trim() ?? ''
+  if (!ADMIN_LANGUAGES.has(wanted) || req.cookies.has(LANGUAGE_COOKIE)) return NextResponse.next()
+  const headers = new Headers(req.headers)
+  const existing = headers.get('cookie')
+  headers.set('cookie', `${existing ? `${existing}; ` : ''}${LANGUAGE_COOKIE}=${wanted}`)
+  const res = NextResponse.next({ request: { headers } })
+  res.cookies.set(LANGUAGE_COOKIE, wanted, { path: '/', maxAge: YEAR, sameSite: 'lax' })
+  return res
+}
+
 export function proxy(req: NextRequest) {
   const { pathname, search } = req.nextUrl
+  if (pathname === '/admin' || pathname.startsWith('/admin/')) return adminLanguage(req)
   const segments = pathname.split('/')
   const first = segments[1]
 
@@ -80,6 +101,7 @@ export function proxy(req: NextRequest) {
 }
 
 export const config = {
-  // Everything except the admin, API, Next internals and files with an extension.
-  matcher: ['/((?!(?:admin|api|_next)(?:/|$)|sitemap\\.xml$|robots\\.txt$|.*\\.[a-zA-Z0-9]+$).*)'],
+  // Front end: everything except the admin, API, Next internals and files with an extension.
+  // Admin pages: only to set the default admin language.
+  matcher: ['/((?!(?:admin|api|_next)(?:/|$)|sitemap\\.xml$|robots\\.txt$|.*\\.[a-zA-Z0-9]+$).*)', '/admin', '/admin/:path*'],
 }

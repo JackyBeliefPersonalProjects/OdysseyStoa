@@ -3,6 +3,7 @@ import { APIError } from 'payload'
 import { adminSees, hasRole, isAdmin, isAdminField, isLoggedIn, publishedOrLoggedIn } from '@/access'
 import { slugField } from '@/fields/slug'
 import { t } from '@/lib/i18n'
+import { sitePath } from '@/lib/site-path'
 import { GROUP_SHOP } from '@/lib/admin-groups'
 
 /** Field types a shop owner may change inside a page section: words and pictures. */
@@ -43,6 +44,7 @@ export const createPages = (blocks: Block[]): CollectionConfig => ({
     useAsTitle: 'title',
     group: GROUP_SHOP,
     defaultColumns: ['title', 'slug', '_status', 'updatedAt'],
+    preview: (doc, { locale }) => sitePath(doc.slug === 'home' ? '/' : `/${String(doc.slug ?? '')}`, locale),
     description: t(
       'The page with slug "home" is the homepage. Change the words and pictures of each section here.',
       '首页和其他页面的标题、文字和图片都在这里改。',
