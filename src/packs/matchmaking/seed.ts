@@ -1017,10 +1017,6 @@ export const matchmakingSeed: ContentBundle = {
             blockType: 'contactButtons',
             heading: L('Message a matchmaker', '傳訊息給紅娘', 'Escribe a una casamentera'),
           },
-          {
-            blockType: 'contactForm',
-            heading: L('Join or ask a question', '報名或詢問', 'Inscríbete o pregunta'),
-          },
         ],
       },
     ],

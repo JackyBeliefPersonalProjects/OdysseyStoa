@@ -72,9 +72,9 @@ export interface Config {
     inquiries: Inquiry;
     branches: Branch;
     'team-members': TeamMember;
+    pages: Page;
     categories: Category;
     media: Media;
-    pages: Page;
     'listing-types': ListingType;
     users: User;
     'payload-kv': PayloadKv;
@@ -89,9 +89,9 @@ export interface Config {
     inquiries: InquiriesSelect<false> | InquiriesSelect<true>;
     branches: BranchesSelect<false> | BranchesSelect<true>;
     'team-members': TeamMembersSelect<false> | TeamMembersSelect<true>;
+    pages: PagesSelect<false> | PagesSelect<true>;
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
-    pages: PagesSelect<false> | PagesSelect<true>;
     'listing-types': ListingTypesSelect<false> | ListingTypesSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
@@ -699,16 +699,16 @@ export interface PayloadLockedDocument {
         value: number | TeamMember;
       } | null)
     | ({
+        relationTo: 'pages';
+        value: number | Page;
+      } | null)
+    | ({
         relationTo: 'categories';
         value: number | Category;
       } | null)
     | ({
         relationTo: 'media';
         value: number | Media;
-      } | null)
-    | ({
-        relationTo: 'pages';
-        value: number | Page;
       } | null)
     | ({
         relationTo: 'listing-types';
@@ -912,72 +912,6 @@ export interface TeamMembersSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "categories_select".
- */
-export interface CategoriesSelect<T extends boolean = true> {
-  title?: T;
-  slug?: T;
-  description?: T;
-  image?: T;
-  parent?: T;
-  order?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "media_select".
- */
-export interface MediaSelect<T extends boolean = true> {
-  alt?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  url?: T;
-  thumbnailURL?: T;
-  filename?: T;
-  mimeType?: T;
-  filesize?: T;
-  width?: T;
-  height?: T;
-  focalX?: T;
-  focalY?: T;
-  sizes?:
-    | T
-    | {
-        thumbnail?:
-          | T
-          | {
-              url?: T;
-              width?: T;
-              height?: T;
-              mimeType?: T;
-              filesize?: T;
-              filename?: T;
-            };
-        card?:
-          | T
-          | {
-              url?: T;
-              width?: T;
-              height?: T;
-              mimeType?: T;
-              filesize?: T;
-              filename?: T;
-            };
-        hero?:
-          | T
-          | {
-              url?: T;
-              width?: T;
-              height?: T;
-              mimeType?: T;
-              filesize?: T;
-              filename?: T;
-            };
-      };
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "pages_select".
  */
 export interface PagesSelect<T extends boolean = true> {
@@ -1079,6 +1013,72 @@ export interface PagesSelect<T extends boolean = true> {
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "categories_select".
+ */
+export interface CategoriesSelect<T extends boolean = true> {
+  title?: T;
+  slug?: T;
+  description?: T;
+  image?: T;
+  parent?: T;
+  order?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "media_select".
+ */
+export interface MediaSelect<T extends boolean = true> {
+  alt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
+  sizes?:
+    | T
+    | {
+        thumbnail?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+        card?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+        hero?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+      };
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1185,6 +1185,32 @@ export interface Site {
   id: number;
   phone?: string | null;
   email?: string | null;
+  business?: {
+    streetAddress?: string | null;
+    locality?: string | null;
+    region?: string | null;
+    postalCode?: string | null;
+    country?: string | null;
+    latitude?: number | null;
+    longitude?: number | null;
+    priceRange?: string | null;
+    /**
+     * e.g. Queens, Brooklyn, Manhattan
+     */
+    serviceArea?: string | null;
+    /**
+     * Used for "Open now". IANA name, e.g. America/New_York
+     */
+    timeZone?: string | null;
+    openingHours?:
+      | {
+          days: ('Mo' | 'Tu' | 'We' | 'Th' | 'Fr' | 'Sa' | 'Su')[];
+          opens: string;
+          closes: string;
+          id?: string | null;
+        }[]
+      | null;
+  };
   /**
    * Shown as one-tap buttons. WhatsApp: phone number with country code. Telegram: username. WeChat: your WeChat ID, plus a QR code image.
    */
@@ -1214,32 +1240,6 @@ export interface Site {
         id?: string | null;
       }[]
     | null;
-  business?: {
-    streetAddress?: string | null;
-    locality?: string | null;
-    region?: string | null;
-    postalCode?: string | null;
-    country?: string | null;
-    latitude?: number | null;
-    longitude?: number | null;
-    priceRange?: string | null;
-    /**
-     * e.g. Queens, Brooklyn, Manhattan
-     */
-    serviceArea?: string | null;
-    /**
-     * Used for "Open now". IANA name, e.g. America/New_York
-     */
-    timeZone?: string | null;
-    openingHours?:
-      | {
-          days: ('Mo' | 'Tu' | 'We' | 'Th' | 'Fr' | 'Sa' | 'Su')[];
-          opens: string;
-          closes: string;
-          id?: string | null;
-        }[]
-      | null;
-  };
   address?: string | null;
   /**
    * Comma-separated emails. Requires SMTP settings.
@@ -1299,16 +1299,6 @@ export interface Wording {
 export interface SiteSelect<T extends boolean = true> {
   phone?: T;
   email?: T;
-  contactChannels?:
-    | T
-    | {
-        type?: T;
-        value?: T;
-        label?: T;
-        qrCode?: T;
-        placements?: T;
-        id?: T;
-      };
   business?:
     | T
     | {
@@ -1330,6 +1320,16 @@ export interface SiteSelect<T extends boolean = true> {
               closes?: T;
               id?: T;
             };
+      };
+  contactChannels?:
+    | T
+    | {
+        type?: T;
+        value?: T;
+        label?: T;
+        qrCode?: T;
+        placements?: T;
+        id?: T;
       };
   address?: T;
   inquiryRecipients?: T;

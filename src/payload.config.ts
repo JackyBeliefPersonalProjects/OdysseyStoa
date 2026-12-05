@@ -67,9 +67,11 @@ export default buildConfig({
     Inquiries,
     createBranches(odyssey.themes),
     TeamMembers,
+    // Before Categories and Media, so "Shop info" stays above "More" in the menu even when a
+    // pack hides Branches and Team from owners (a group sits where its first visible entry is).
+    createPages(odyssey.blocks),
     Categories,
     Media,
-    createPages(odyssey.blocks),
     createListingTypes(odyssey.listingFieldTypes),
     Users,
     ...odyssey.collections,

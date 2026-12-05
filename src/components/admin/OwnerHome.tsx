@@ -70,6 +70,7 @@ export async function OwnerHome({ payload, i18n, user }: Props) {
     { href: `${admin}/collections/listings/create`, title: addTitle, hint: s.addHint, icon: '＋', primary: true },
     { href: `${admin}/collections/listings`, title: manageTitle, hint: s.manageHint, icon: '✎' },
     {
+      collection: 'inquiries',
       href: `${admin}/collections/inquiries?where[status][equals]=new`,
       title: s.inbox,
       hint: s.inboxNew(newInquiries),
@@ -83,10 +84,17 @@ export async function OwnerHome({ payload, i18n, user }: Props) {
       hint: s.hoursHint,
       icon: '⌚',
     },
-    { href: `${admin}/collections/team-members`, title: s.team, hint: s.teamHint, icon: '☺' },
+    { collection: 'team-members', href: `${admin}/collections/team-members`, title: s.team, hint: s.teamHint, icon: '☺' },
     { href: `${admin}/collections/pages`, title: s.pages, hint: s.pagesHint, icon: '▤' },
     { href: `${admin}/globals/wording`, title: s.wording, hint: s.wordingHint, icon: 'Aa' },
   ]
+
+  // A shortcut only makes sense when its menu entry exists for this user (packs hide some).
+  const hiddenFor = (slug: string) => {
+    const hidden = payload.config.collections.find((c) => c.slug === slug)?.admin?.hidden
+    return typeof hidden === 'function' ? hidden({ user: user as never }) : Boolean(hidden)
+  }
+  const shown = tiles.filter((tile) => !('collection' in tile && tile.collection && hiddenFor(tile.collection)))
 
   return (
     <section className="owner-home">
@@ -95,7 +103,7 @@ export async function OwnerHome({ payload, i18n, user }: Props) {
       <style>{css}</style>
       <h2 className="owner-home__hello">{s.hello}</h2>
       <div className="owner-home__grid">
-        {tiles.map((tile) => (
+        {shown.map((tile) => (
           <a key={tile.href} href={tile.href} className={`owner-home__tile${tile.primary ? ' is-primary' : ''}`}>
             <span className="owner-home__icon" aria-hidden>
               {tile.icon}
