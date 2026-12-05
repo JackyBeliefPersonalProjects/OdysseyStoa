@@ -31,11 +31,24 @@ export function ListingDetail({ ctx, listing, listingType, facts, slots }: Listi
     : []
   const items = [...photoItems.slice(0, 1), ...videoItem, ...photoItems.slice(1)]
   const upcoming = Boolean(listing.comingSoon)
-  const rows = facts.filter((f) => !HIDDEN.has(f.name))
+  const rows = facts.filter((f) => !HIDDEN.has(f.name) && !f.group)
+  // Specs fields ("More about me") get their own heading and a name | value list, like in the admin.
+  const specGroups = facts
+    .filter((f) => f.group && !HIDDEN.has(f.group.name))
+    .reduce<{ name: string; label: string; rows: typeof facts }[]>((groups, f) => {
+      const g = groups.find((x) => x.name === f.group!.name)
+      if (g) g.rows.push(f)
+      else groups.push({ ...f.group!, rows: [f] })
+      return groups
+    }, [])
   return (
     <article className="section container mm-detail">
       <div className="mm-detail-photo">
-        <MemberMedia items={items} name={listing.title} />
+        <MemberMedia
+          items={items}
+          name={listing.title}
+          labels={{ prev: ctx.t('match.prev'), next: ctx.t('match.next') }}
+        />
       </div>
       <div className="mm-detail-main">
         {listingType && <p className="mm-eyebrow">{listingType.title}</p>}
@@ -62,6 +75,19 @@ export function ListingDetail({ ctx, listing, listingType, facts, slots }: Listi
             </dl>
           </>
         )}
+        {specGroups.map((g) => (
+          <section key={g.name}>
+            <h2 className="mm-subhead">{g.label}</h2>
+            <dl className="mm-pairs">
+              {g.rows.map((f) => (
+                <div key={f.name}>
+                  <dt>{f.label}</dt>
+                  <dd>{f.value}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        ))}
         <p className="mm-safety">{ctx.t('match.safety')}</p>
         <aside className="contact-box mm-contact">
           {slots.inquiryForm}

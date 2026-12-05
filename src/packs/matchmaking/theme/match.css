@@ -549,6 +549,35 @@ body:has(.mm-gate) {
   object-fit: cover;
   background: #000;
 }
+.mm-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.45);
+  color: #fff;
+  font-size: 1.3rem;
+  line-height: 1;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+}
+.mm-nav:hover,
+.mm-nav:focus-visible {
+  background: rgba(0, 0, 0, 0.7);
+}
+.mm-nav.is-prev {
+  left: 12px;
+}
+.mm-nav.is-next {
+  right: 12px;
+}
 .mm-thumbs {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
@@ -626,6 +655,29 @@ body:has(.mm-gate) {
 }
 .mm-spec {
   margin: 0;
+}
+/* Specs: one line per pair, name box on the left and value box on the right. */
+.mm-pairs {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+}
+.mm-pairs > div {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 10px;
+}
+.mm-pairs dt,
+.mm-pairs dd {
+  margin: 0;
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--chip-bg);
+  overflow-wrap: anywhere;
+}
+.mm-pairs dt {
+  color: var(--muted);
 }
 .mm-safety {
   margin: 28px 0;

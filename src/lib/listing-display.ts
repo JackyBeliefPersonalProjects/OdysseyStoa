@@ -6,6 +6,11 @@ export interface DisplayField {
   name: string
   label: string
   value: string
+  /**
+   * Set on rows that come from one multi-row field (a specs list): the field's name and label,
+   * so a theme can show them together under their own heading.
+   */
+  group?: { name: string; label: string }
 }
 
 export const listingTypeOf = (listing: Listing): ListingType | null =>
@@ -35,7 +40,12 @@ export const displayFields = (
     if (value === undefined || value === null || value === '' || !ft) return []
     // Types holding several facts (specs) give one row per fact.
     if (ft.rows) {
-      return ft.rows(value, def, fmt).map((row, i) => ({ name: `${def.name}.${i}`, label: row.label, value: row.value }))
+      return ft.rows(value, def, fmt).map((row, i) => ({
+        name: `${def.name}.${i}`,
+        label: row.label,
+        value: row.value,
+        group: { name: def.name, label: def.label },
+      }))
     }
     return [{ name: def.name, label: def.label, value: ft.format(value, def, fmt) }]
   })
