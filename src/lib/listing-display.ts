@@ -33,6 +33,10 @@ export const displayFields = (
     const value = data[def.name]
     const ft = odyssey.listingFieldTypes.get(def.type)
     if (value === undefined || value === null || value === '' || !ft) return []
+    // Types holding several facts (specs) give one row per fact.
+    if (ft.rows) {
+      return ft.rows(value, def, fmt).map((row, i) => ({ name: `${def.name}.${i}`, label: row.label, value: row.value }))
+    }
     return [{ name: def.name, label: def.label, value: ft.format(value, def, fmt) }]
   })
 }

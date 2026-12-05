@@ -42,3 +42,38 @@ describe('validateListingData', () => {
     expect(validateListingData({ bedrooms: 'x' }, defs, custom).data.bedrooms).toBe(42)
   })
 })
+
+describe('pairs (specs) field', () => {
+  const specDefs: ListingFieldDefinition[] = [{ name: 'specs', label: 'Specs', type: 'pairs' }]
+  const check = (specs: unknown, required = false) =>
+    validateListingData({ specs }, [{ ...specDefs[0], required }], registry)
+  const pairs = registry.get('pairs')!
+
+  it('keeps name and value lines, trimmed, and drops empty lines', () => {
+    const r = check([{ name: ' Color ', value: ' Red ' }, { name: '', value: '' }, { name: 'Memory', value: 128 }])
+    expect(r.errors).toEqual({})
+    expect(r.data.specs).toEqual([
+      { name: 'Color', value: 'Red' },
+      { name: 'Memory', value: '128' },
+    ])
+  })
+  it('refuses half-filled lines, wrong shapes and too many lines', () => {
+    expect(check([{ name: 'Color', value: '' }]).errors.specs).toMatch(/both a name and a value/)
+    expect(check('Color: Red').errors.specs).toMatch(/list/)
+    expect(check([{ name: 'x'.repeat(61), value: 'y' }]).errors.specs).toMatch(/60/)
+    expect(check(Array.from({ length: 31 }, (_, i) => ({ name: `n${i}`, value: 'v' }))).errors.specs).toMatch(/30/)
+  })
+  it('treats only-empty lines as no value', () => {
+    expect(check([{ name: '', value: ' ' }]).data).toEqual({})
+    expect(check([{ name: '', value: '' }], true).errors.specs).toMatch(/required/)
+  })
+  it('shows one row per line, and one joined line as plain text', () => {
+    const value = [{ name: 'Color', value: 'Red' }, { name: 'Memory', value: '128 GB' }]
+    expect(pairs.rows!(value, specDefs[0])).toEqual([
+      { label: 'Color', value: 'Red' },
+      { label: 'Memory', value: '128 GB' },
+    ])
+    expect(pairs.format(value, specDefs[0])).toBe('Color: Red · Memory: 128 GB')
+  })
+})
+

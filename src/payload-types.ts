@@ -158,6 +158,10 @@ export interface Listing {
    * Shown first and in picks.
    */
   featured?: boolean | null;
+  /**
+   * Shown with a "Coming soon" mark. Visitors can filter by it. Untick it when it is available.
+   */
+  comingSoon?: boolean | null;
   title: string;
   /**
    * Pick this first: it decides the fields below (price, size…).
@@ -252,7 +256,8 @@ export interface ListingType {
          * Letters and numbers, e.g. "bedrooms"
          */
         name: string;
-        type: 'text' | 'textarea' | 'number' | 'boolean' | 'select' | 'multiSelect' | 'url' | 'email' | 'date';
+        type:
+          'text' | 'textarea' | 'number' | 'boolean' | 'select' | 'multiSelect' | 'url' | 'email' | 'date' | 'pairs';
         required?: boolean | null;
         filterable?: boolean | null;
         showInCard?: boolean | null;
@@ -760,6 +765,7 @@ export interface PayloadMigration {
 export interface ListingsSelect<T extends boolean = true> {
   soldOut?: T;
   featured?: T;
+  comingSoon?: T;
   title?: T;
   listingType?: T;
   slug?: T;

@@ -13,6 +13,7 @@ export const matchmakingMessages: VerticalPack['messages'] = {
     'inquiry.send': 'Send my request',
     'inquiry.thanks': 'Thank you. Your matchmaker will read your note and reply within two days.',
     'listing.soldOut': 'Currently matched',
+    'listings.status.online': 'Online now',
     'age.title': 'This site is for adults only',
     'age.body':
       'Our members are 18 or older, and so are our visitors. Please confirm your age to continue.',
@@ -48,6 +49,7 @@ export const matchmakingMessages: VerticalPack['messages'] = {
     'inquiry.send': '送出申請',
     'inquiry.thanks': '謝謝你！紅娘會看過你的留言，兩天內回覆你。',
     'listing.soldOut': '已在交往中',
+    'listings.status.online': '已上線',
     'age.title': '本站僅限成年人瀏覽',
     'age.body': '我們的會員都已年滿 18 歲，訪客也必須年滿 18 歲。請確認你的年齡後繼續。',
     'age.enter': '我已年滿 18 歲，進入網站',
@@ -80,6 +82,7 @@ export const matchmakingMessages: VerticalPack['messages'] = {
     'inquiry.send': '提交申请',
     'inquiry.thanks': '谢谢你！红娘会看过你的留言，两天内回复你。',
     'listing.soldOut': '已在交往中',
+    'listings.status.online': '在线',
     'age.title': '本站仅限成年人浏览',
     'age.body': '我们的会员都已年满 18 岁，访客也必须年满 18 岁。请确认你的年龄后继续。',
     'age.enter': '我已年满 18 岁，进入网站',
@@ -112,6 +115,7 @@ export const matchmakingMessages: VerticalPack['messages'] = {
     'inquiry.send': 'Enviar solicitud',
     'inquiry.thanks': 'Gracias. Tu casamentera leerá tu mensaje y te responderá en dos días.',
     'listing.soldOut': 'En una relación',
+    'listings.status.online': 'En línea ahora',
     'age.title': 'Este sitio es solo para adultos',
     'age.body':
       'Nuestros miembros tienen 18 años o más, y nuestros visitantes también. Confirma tu edad para continuar.',

@@ -30,7 +30,11 @@ export function ListingCard({ ctx, listing, listingType }: { ctx: PageContext; l
         <div className="card-media">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           {img ? <img src={img} alt={listing.title} loading="lazy" /> : <div className="card-placeholder" />}
-          {listing.soldOut && <span className="rst-stamp">{ctx.t('listing.soldOut')}</span>}
+          {listing.comingSoon ? (
+            <span className="rst-stamp">{ctx.t('listing.comingSoon')}</span>
+          ) : (
+            listing.soldOut && <span className="rst-stamp">{ctx.t('listing.soldOut')}</span>
+          )}
         </div>
         <div className="card-body">
           <div className="rst-card-title">

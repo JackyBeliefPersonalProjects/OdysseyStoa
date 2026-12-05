@@ -22,6 +22,7 @@ export const OWNER_WORDING: { key: string; label: { en: string; zh: string } }[]
   { key: 'inquiry.thanks', label: { en: 'Thank-you after sending', zh: '发送成功后的感谢语' } },
   { key: 'contact.heading', label: { en: 'Contact heading in the footer', zh: '页脚「联系我们」标题' } },
   { key: 'listing.soldOut', label: { en: '"Sold out" label', zh: '「售罄」字样' } },
+  { key: 'listing.comingSoon', label: { en: '"Coming soon" label', zh: '「即将上线」字样' } },
   { key: 'visit.heading', label: { en: 'Visit us heading (default)', zh: '到店信息标题（默认）' } },
   { key: 'branch.heading', label: { en: 'Locations page title', zh: '分店列表页标题' } },
   { key: 'footer.rights', label: { en: 'Copyright line in the footer', zh: '页脚版权字样' } },

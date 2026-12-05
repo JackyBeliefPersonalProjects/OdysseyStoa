@@ -322,7 +322,8 @@ body:has(.mm-gate) {
   font-size: 1rem;
 }
 .mm-badge,
-.mm-paused {
+.mm-paused,
+.mm-soon {
   position: absolute;
   top: 12px;
   z-index: 1;
@@ -349,10 +350,19 @@ body:has(.mm-gate) {
   background: rgba(255, 255, 255, 0.85);
   color: #3a2a2a;
 }
-.mm-paused.is-inline {
+.mm-soon {
+  right: 12px;
+  background: var(--accent);
+  color: var(--accent-contrast, #1a1208);
+}
+.mm-paused.is-inline,
+.mm-soon.is-inline {
   position: static;
   display: inline-block;
   margin: 0 0 12px;
+}
+.mm-card.is-upcoming img {
+  filter: saturate(0.85) brightness(0.9);
 }
 .mm-card.is-paused img {
   filter: grayscale(0.6) brightness(0.8);
@@ -532,25 +542,61 @@ body:has(.mm-gate) {
   object-fit: cover;
   object-position: 50% 20%;
 }
-.mm-video {
+.mm-detail-frame .mm-stage-video {
   display: block;
   width: 100%;
-  max-height: 70vh;
-  margin-top: 10px;
-  border-radius: 12px;
-  border: 1px solid var(--border);
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
   background: #000;
 }
-.mm-detail-gallery {
+.mm-thumbs {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
   gap: 10px;
-  margin-top: 10px;
+  margin-top: 12px;
 }
-.mm-detail-gallery img {
-  aspect-ratio: 1;
-  object-fit: cover;
+.mm-thumb {
+  position: relative;
+  padding: 0;
+  border: 2px solid transparent;
   border-radius: 10px;
+  overflow: hidden;
+  background: #000;
+  cursor: pointer;
+  aspect-ratio: 4 / 5;
+  opacity: 0.7;
+  transition: opacity 0.15s, border-color 0.15s;
+}
+.mm-thumb:hover,
+.mm-thumb:focus-visible,
+.mm-thumb[aria-pressed='true'] {
+  opacity: 1;
+}
+.mm-thumb[aria-pressed='true'] {
+  border-color: var(--accent);
+}
+.mm-thumb img,
+.mm-thumb-blank {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 20%;
+}
+.mm-thumb.is-video::after {
+  content: '▶';
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-size: 1.1rem;
+  background: rgba(0, 0, 0, 0.35);
+}
+@media (prefers-reduced-motion: reduce) {
+  .mm-thumb {
+    transition: none;
+  }
 }
 .mm-detail h1 {
   font-size: clamp(2.4rem, 5vw, 3.8rem);

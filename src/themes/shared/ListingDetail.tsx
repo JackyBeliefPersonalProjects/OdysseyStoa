@@ -12,7 +12,11 @@ export function ListingDetail({ ctx, listing, listingType, facts, slots }: Listi
         <div>
           {listingType && <p className="eyebrow">{listingType.title}</p>}
           <h1>{listing.title}</h1>
-          {listing.soldOut && <p className="badge sold-out">{ctx.t('listing.soldOut')}</p>}
+          {listing.comingSoon ? (
+            <p className="badge coming-soon">{ctx.t('listing.comingSoon')}</p>
+          ) : (
+            listing.soldOut && <p className="badge sold-out">{ctx.t('listing.soldOut')}</p>
+          )}
           {listing.summary && <p className="lead">{listing.summary}</p>}
           {!!facts.length && (
             <dl className="spec">

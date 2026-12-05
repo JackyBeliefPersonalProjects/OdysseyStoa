@@ -64,5 +64,16 @@ export interface ListingFieldType {
   /** Whether the `translatable` option makes sense for this type (free text). */
   translatable?: boolean
   /** Which input the admin form editor renders. Defaults to a text box. */
-  input?: 'text' | 'textarea' | 'number' | 'checkbox' | 'select' | 'multiSelect' | 'url' | 'email' | 'date'
+  input?: 'text' | 'textarea' | 'number' | 'checkbox' | 'select' | 'multiSelect' | 'url' | 'email' | 'date' | 'pairs'
+  /**
+   * For values that hold several facts (e.g. a list of "name: value" specs): one display row per
+   * fact, instead of the single row built from `format`.
+   */
+  rows?: (value: unknown, def: ListingFieldDefinition, ctx?: FormatContext) => { label: string; value: string }[]
+}
+
+/** One line of a `pairs` (specs) field, e.g. { name: "Color", value: "Red" }. */
+export interface SpecPair {
+  name: string
+  value: string
 }

@@ -591,6 +591,14 @@ a.contact-button:hover {
 }
 
 /* Sold out */
+.badge.coming-soon {
+  background: var(--accent);
+  color: var(--accent-contrast, #fff);
+}
+p.badge.coming-soon {
+  display: inline-block;
+  margin: 0 0 12px;
+}
 .badge.sold-out {
   background: var(--text);
   color: var(--bg);

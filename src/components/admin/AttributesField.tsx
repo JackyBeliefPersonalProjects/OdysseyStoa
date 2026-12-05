@@ -3,7 +3,9 @@
 import { useConfig, useField, useFormFields, useLocale } from '@payloadcms/ui'
 import { useEffect, useMemo, useState } from 'react'
 
-type Input = 'text' | 'textarea' | 'number' | 'checkbox' | 'select' | 'multiSelect' | 'url' | 'email' | 'date'
+type Input = 'text' | 'textarea' | 'number' | 'checkbox' | 'select' | 'multiSelect' | 'url' | 'email' | 'date' | 'pairs'
+
+type Pair = { name: string; value: string }
 
 interface FieldDef {
   name: string
@@ -74,7 +76,7 @@ export const AttributesField = ({ path, inputs }: { path: string; inputs?: Recor
   }
   const setTranslated = (name: string, v: unknown) => {
     const next = { ...perLocale }
-    if (v === '' || v === undefined) delete next[name]
+    if (v === '' || v === undefined || v === null || (Array.isArray(v) && !v.length)) delete next[name]
     else next[name] = v
     localized.setValue(next)
   }
@@ -100,7 +102,7 @@ export const AttributesField = ({ path, inputs }: { path: string; inputs?: Recor
           const input = inputs?.[def.type] ?? 'text'
           const id = `attr-${def.name}`
           return (
-            <div key={def.name} style={input === 'textarea' ? { gridColumn: '1 / -1' } : undefined}>
+            <div key={def.name} style={input === 'textarea' || input === 'pairs' ? { gridColumn: '1 / -1' } : undefined}>
               <label htmlFor={id} style={{ display: 'block', fontWeight: 500, marginBottom: 4 }}>
                 {def.label}
                 {def.required ? <span style={{ color: 'var(--theme-error-500)' }}> *</span> : null}
@@ -203,6 +205,8 @@ function AttributeInput({
         </div>
       )
     }
+    case 'pairs':
+      return <PairsInput id={id} value={value} onChange={onChange} />
     case 'date':
       return <input id={id} type="date" style={box} value={str.slice(0, 10)} onChange={(e) => onChange(e.target.value || undefined)} />
     case 'url':
@@ -212,4 +216,55 @@ function AttributeInput({
     default:
       return <input id={id} type="text" style={box} value={str} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} />
   }
+}
+
+/**
+ * Editor for a specs field: one line per "name: value" pair (Color: Red, Memory: 128 GB), with
+ * buttons to add and remove lines. Half-filled lines are kept while typing; the server refuses
+ * a line that has a name without a value (or the other way round) on save.
+ */
+function PairsInput({ id, value, onChange }: { id: string; value: unknown; onChange: (v: unknown) => void }) {
+  const rows: Pair[] = Array.isArray(value)
+    ? value.map((r) => ({
+        name: typeof (r as Pair)?.name === 'string' ? (r as Pair).name : '',
+        value: typeof (r as Pair)?.value === 'string' ? (r as Pair).value : '',
+      }))
+    : []
+  const update = (next: Pair[]) => onChange(next.length ? next : undefined)
+  const edit = (i: number, patch: Partial<Pair>) => update(rows.map((r, j) => (j === i ? { ...r, ...patch } : r)))
+  const small: React.CSSProperties = { ...box, width: 'auto', cursor: 'pointer', padding: '10px 14px' }
+  return (
+    <div id={id} style={{ display: 'grid', gap: 8 }}>
+      {rows.map((row, i) => (
+        <div key={i} style={{ display: 'grid', gap: 8, gridTemplateColumns: 'minmax(0, 2fr) minmax(0, 3fr) auto' }}>
+          <input
+            type="text"
+            style={box}
+            value={row.name}
+            maxLength={60}
+            placeholder="Name / 名称"
+            aria-label={`Name ${i + 1}`}
+            onChange={(e) => edit(i, { name: e.target.value })}
+          />
+          <input
+            type="text"
+            style={box}
+            value={row.value}
+            maxLength={200}
+            placeholder="Value / 值"
+            aria-label={`Value ${i + 1}`}
+            onChange={(e) => edit(i, { value: e.target.value })}
+          />
+          <button type="button" style={small} aria-label={`Remove line ${i + 1}`} onClick={() => update(rows.filter((_, j) => j !== i))}>
+            ✕
+          </button>
+        </div>
+      ))}
+      <div>
+        <button type="button" style={small} disabled={rows.length >= 30} onClick={() => update([...rows, { name: '', value: '' }])}>
+          + Add a line / 添加一行
+        </button>
+      </div>
+    </div>
+  )
 }
