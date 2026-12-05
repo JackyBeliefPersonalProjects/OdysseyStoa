@@ -48,6 +48,11 @@ export default buildConfig({
       beforeDashboard: ['@/components/admin/OwnerHome#OwnerHome'],
       // Hides site-builder controls (API, versions, column pickers) from shop owners.
       providers: ['@/components/admin/OwnerChrome#OwnerChrome'],
+      // Admins: download the whole site as a file, or load one (/admin/transfer).
+      afterNavLinks: ['@/components/admin/TransferNavLink#TransferNavLink'],
+      views: {
+        transfer: { Component: '@/components/admin/TransferView#TransferView', path: '/transfer', meta: { title: 'Export and import' } },
+      },
     },
   },
   i18n: {
