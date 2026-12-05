@@ -1,5 +1,7 @@
 import type { Metadata } from 'next'
+import { cookies } from 'next/headers'
 import type React from 'react'
+import { EditMode } from '@/components/EditMode'
 import { LOCALE_META } from '@/i18n/config'
 import { getPageContext } from '@/i18n/server'
 import { mediaUrl, siteUrl } from '@/lib/payload'
@@ -27,6 +29,11 @@ export default async function RootLayout({ children, params }: Props & { childre
   const { Header, Footer } = theme.components
   const style = ctx.site.accentColor ? ({ '--accent': ctx.site.accentColor } as React.CSSProperties) : undefined
   const meta = LOCALE_META[ctx.locale]
+  // Edit mode is only sent to browsers that carry an admin login cookie; the server still checks
+  // the login itself before listing or changing anything. Its language follows the admin's.
+  const jar = await cookies()
+  const loggedIn = jar.has('payload-token')
+  const adminLanguage = jar.get('payload-lng')?.value === 'zh' ? 'zh' : 'en'
 
   return (
     <html lang={meta.hreflang} dir={meta.dir}>
@@ -39,6 +46,7 @@ export default async function RootLayout({ children, params }: Props & { childre
         <Header ctx={ctx} />
         <main>{children}</main>
         <Footer ctx={ctx} />
+        {loggedIn && <EditMode language={adminLanguage} localeLabel={meta.label} />}
       </body>
     </html>
   )
