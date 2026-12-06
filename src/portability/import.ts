@@ -2,6 +2,7 @@ import fs from 'fs/promises'
 import path from 'path'
 import type { CollectionSlug, Field, GlobalSlug, Payload } from 'payload'
 import { SUPPORTED_LOCALES } from '@/i18n/config'
+import { activePack } from '@/packs'
 import { PRIVATE_COLLECTIONS } from './export'
 import { BUNDLE_FORMAT, BUNDLE_VERSION, type BundleDoc, type ContentBundle } from './types'
 import { alignRowIds, localesIn, pickLocale, remapRelations, stripSystemFields, type ResolveRef } from './walk'
@@ -34,6 +35,19 @@ const upgrade = (bundle: ContentBundle): ContentBundle => {
   return bundle
 }
 
+/**
+ * A file from a site running another pack cannot be loaded as is: the pack decides the site's
+ * wording, upload types and extra screens, so the result would be a half-working site. The pack
+ * is chosen at deploy time (ODYSSEY_PACK), so say how to fix it instead of importing.
+ */
+export const packMismatch = (bundle: ContentBundle, sitePack: string = activePack.id): string | null => {
+  if (!bundle.pack || bundle.pack === sitePack) return null
+  return (
+    `This file comes from a site running the "${bundle.pack}" pack, but this site runs "${sitePack}". ` +
+    `Set ODYSSEY_PACK=${bundle.pack} in this site's .env file, restart it, then import again. Nothing was changed.`
+  )
+}
+
 const ctx = { odysseyImport: true }
 
 /**
@@ -42,6 +56,8 @@ const ctx = { odysseyImport: true }
  */
 export const importBundle = async (payload: Payload, input: ContentBundle, opts: ImportOptions = {}): Promise<ImportReport> => {
   const bundle = upgrade(input)
+  const wrongPack = packMismatch(bundle)
+  if (wrongPack) throw new Error(wrongPack)
   const log = opts.log ?? (() => undefined)
   const report: ImportReport = { created: {}, globals: [], warnings: [] }
   const defaultLocale = (SUPPORTED_LOCALES as readonly string[]).includes(bundle.defaultLocale) ? bundle.defaultLocale : 'en'

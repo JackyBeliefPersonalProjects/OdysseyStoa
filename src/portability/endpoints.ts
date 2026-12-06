@@ -3,7 +3,7 @@ import { hasRole } from '@/access'
 import { activePack, packMediaDir } from '@/packs'
 import { openArchive, packArchive } from './archive'
 import { exportSite } from './export'
-import { importBundle } from './import'
+import { importBundle, packMismatch } from './import'
 import { runBackup } from './backup'
 import { isOpsRequest } from '@/lib/ops'
 
@@ -73,6 +73,9 @@ export const portabilityEndpoints: Endpoint[] = [
       try {
         const archive = await openArchive(Buffer.from(await file.arrayBuffer()), String(form.get('passphrase') || '') || undefined)
         try {
+          // Checked here too, so no safety backup is taken for an import that will be refused.
+          const wrongPack = packMismatch(archive.bundle)
+          if (wrongPack) return Response.json({ error: wrongPack }, { status: 400 })
           // Replacing a site's content cannot be undone: keep an encrypted copy of what is there
           // first, when the server can take backups (the archive was opened fine, so this is real).
           const replacing = form.get('replace') === 'on' || form.get('replace') === '1'

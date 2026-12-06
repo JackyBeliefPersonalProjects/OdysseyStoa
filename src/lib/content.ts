@@ -1,3 +1,4 @@
+import { withoutBlanks } from '@/lib/blank'
 import { draftMode } from 'next/headers'
 import type { CollectionSlug, Where } from 'payload'
 import { cache } from 'react'
@@ -121,7 +122,7 @@ export async function getSpotlightItems(opts: { locale: Locale; limit: number; f
     overrideAccess: false,
   })
 
-  const items: SpotlightItem[] = docs.flatMap((s) => {
+  const items: SpotlightItem[] = docs.map(withoutBlanks).flatMap((s) => {
     const listing = s.listing && typeof s.listing === 'object' ? s.listing : null
     if (listing && listing._status !== 'published') return []
     if (!availableAt(s.branches, opts.branch ?? null) || (listing && !availableAt(listing.branches, opts.branch ?? null))) return []
