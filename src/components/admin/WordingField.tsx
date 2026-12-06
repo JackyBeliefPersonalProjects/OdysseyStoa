@@ -28,6 +28,13 @@ export const WordingField = ({ path, entries, defaultLocale }: Props) => {
     else delete row[key]
     setValue({ ...texts, [locale]: row })
   }
+  /** '' is kept as "show nothing here"; undefined goes back to the built-in text. */
+  const setHidden = (locale: Locale, key: string, hidden: boolean) => {
+    const row = { ...(texts[locale] ?? {}) }
+    if (hidden) row[key] = ''
+    else delete row[key]
+    setValue({ ...texts, [locale]: row })
+  }
 
   const sections = [
     ...WORDING_GROUPS.map((g) => ({
@@ -56,12 +63,13 @@ export const WordingField = ({ path, entries, defaultLocale }: Props) => {
           <h3 style={{ margin: 0 }}>{section.title}</h3>
           {section.items.map((e) => {
             const current = texts[locale]?.[e.key] ?? ''
+            const hidden = texts[locale]?.[e.key] === ''
             const fallback = e.defaults[locale] ?? ''
             const long = fallback.length > 60
             const label = zh ? e.label.zh : e.label.en
             const common = {
               value: current,
-              placeholder: fallback,
+              placeholder: hidden ? (zh ? '（已清空，网站上不显示这段文字）' : '(Cleared: the site shows nothing here)') : fallback,
               onChange: (ev: { target: { value: string } }) => set(locale, e.key, ev.target.value),
               style: {
                 width: '100%',
@@ -78,6 +86,13 @@ export const WordingField = ({ path, entries, defaultLocale }: Props) => {
               <label key={e.key} style={{ display: 'grid', gap: 4 }}>
                 <span style={{ fontSize: 14, fontWeight: 500 }}>{label}</span>
                 {long ? <textarea rows={3} {...common} /> : <input type="text" {...common} />}
+                <button
+                  type="button"
+                  onClick={() => setHidden(locale, e.key, !hidden)}
+                  style={{ justifySelf: 'start', padding: 0, border: 0, background: 'none', color: 'var(--theme-elevation-600)', font: 'inherit', fontSize: 13, textDecoration: 'underline', cursor: 'pointer' }}
+                >
+                  {hidden ? (zh ? '恢复自带文字' : 'Use the built-in text') : zh ? '不显示这段文字' : 'Show nothing here'}
+                </button>
               </label>
             )
           })}

@@ -1,3 +1,4 @@
+import { withoutBlanks } from '@/lib/blank'
 import type React from 'react'
 import Link from 'next/link'
 import { extensionBlockRenderers } from '@/extensions/frontend'
@@ -53,7 +54,7 @@ export function RenderBlocks({ ctx, blocks }: { ctx: PageContext; blocks?: Page[
   const theme = resolveTheme(ctx.site.theme).components
   return (
     <>
-      {blocks.map((block, i) => {
+      {blocks.map(withoutBlanks).map((block, i) => {
         const key = block.id ?? i
         switch (block.blockType) {
           case 'hero':

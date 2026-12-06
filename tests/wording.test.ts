@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { cleanWording, wordingEntries } from '@/i18n/wording'
 import { createTranslator } from '@/i18n/messages'
+import { BLANK, blankValue, withoutBlanks } from '@/lib/blank'
 import { matchmakingPack } from '@/packs/matchmaking'
 
 const entries = wordingEntries(matchmakingPack)
@@ -27,5 +28,24 @@ describe('site wording', () => {
     const t = createTranslator('es', matchmakingPack.messages, { 'inquiry.send': 'Enviar ya' })
     expect(t('inquiry.send')).toBe('Enviar ya')
     expect(t('age.leave')).not.toBe('age.leave')
+  })
+})
+
+describe('cleared wording', () => {
+  it("keeps an exact '' (show nothing) and drops whitespace typed by accident", () => {
+    const out = cleanWording({ en: { 'inquiry.send': '', 'inquiry.heading': '  ' } }, {}, entries, true)
+    expect(out.en).toEqual({ 'inquiry.send': '' })
+  })
+})
+
+describe('cleared page text', () => {
+  it('is stored so that it neither borrows the main language nor fails a required field', () => {
+    expect(blankValue('en')).toBeNull()
+    expect(blankValue('en', true)).toBe(BLANK)
+    expect(blankValue('es')).toBe(BLANK)
+  })
+  it('reads as empty on the site', () => {
+    expect(withoutBlanks({ heading: BLANK, text: 'Hi', n: 1 })).toEqual({ heading: '', text: 'Hi', n: 1 })
+    expect(createTranslator('en', {}, { 'inquiry.send': '' })('inquiry.send')).toBe('')
   })
 })

@@ -78,7 +78,9 @@ export const cleanWording = (
     for (const e of entries) {
       const source = e.adminOnly && !isAdmin ? prev : input
       const v = source[locale]?.[e.key]
-      if (typeof v === 'string' && v.trim()) row[e.key] = v.trim().slice(0, 1000)
+      if (typeof v !== 'string') continue
+      // Exactly '' is kept: it means "show nothing here" (set by clearing a text on the site).
+      if (v.trim() || v === '') row[e.key] = v.trim().slice(0, 1000)
     }
     if (Object.keys(row).length) out[locale] = row
   }

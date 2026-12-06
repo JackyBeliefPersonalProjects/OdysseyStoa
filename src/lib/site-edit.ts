@@ -1,3 +1,4 @@
+import { blankValue } from '@/lib/blank'
 import type { Block, Endpoint, Field, Payload, PayloadRequest } from 'payload'
 import { hasRole, type Role } from '@/access'
 import { DEFAULT_LOCALE, isLocale, localeFromPrefix, type Locale } from '@/i18n/config'
@@ -208,7 +209,7 @@ export class EditError extends Error {
 export const applyEdit = async (
   payload: Payload,
   user: PayloadRequest['user'],
-  edit: { source: EditSource; key: string; locale: string; value: string },
+  edit: { source: EditSource; key: string; locale: string; value: string; reset?: boolean },
 ): Promise<void> => {
   if (!user) throw new EditError('Log in first', 401)
   if (!isLocale(edit.locale)) throw new EditError('Unknown language')
@@ -226,8 +227,9 @@ export const applyEdit = async (
     const doc = (await payload.findGlobal({ slug: 'wording', depth: 0 })) as { texts?: WordingOverrides }
     const texts: WordingOverrides = { ...(doc.texts ?? {}) }
     const row = { ...(texts[locale] ?? {}) }
-    // Empty, or the same as the built-in text: no override needed.
-    if (!value || value === (entry.defaults[locale] ?? '')) delete row[edit.key]
+    // "Back to the built-in text", or the same as it: no override needed. Empty is an override
+    // too: it means "show nothing here".
+    if (edit.reset || value === (entry.defaults[locale] ?? '')) delete row[edit.key]
     else row[edit.key] = value
     texts[locale] = row
     await payload.updateGlobal({ slug: 'wording', data: { texts }, user, overrideAccess: false })
@@ -247,7 +249,7 @@ export const applyEdit = async (
     const field = SITE_FIELDS.find((f) => f.name === edit.key)
     if (!field) throw new EditError('Unknown setting')
     if (field.name === 'name' && !value) throw new EditError('The site needs a name')
-    await payload.updateGlobal({ slug: 'site', data: { [field.name]: value || null } as never, ...as })
+    await payload.updateGlobal({ slug: 'site', data: { [field.name]: value || blankValue(locale) } as never, ...as })
     return
   }
 
@@ -256,7 +258,7 @@ export const applyEdit = async (
 
   if (edit.source === 'spotlight') {
     if (!SPOTLIGHT_FIELDS.some((f) => f.name === fieldName)) throw new EditError('Unknown field')
-    await payload.update({ collection: 'spotlights', id: Number(id) || id, data: { [fieldName]: value || null } as never, ...as })
+    await payload.update({ collection: 'spotlights', id: Number(id) || id, data: { [fieldName]: value || blankValue(locale) } as never, ...as })
     return
   }
 
@@ -274,7 +276,6 @@ export const applyEdit = async (
     const block = odyssey.blocks.find((b) => b.slug === row?.blockType)
     const field = block && flatFields(block.fields).find((f) => 'name' in f && f.name === fieldName)
     if (!page || !row || !field || !isWords(field)) throw new EditError('This text cannot be changed here')
-    if ('required' in field && field.required && !value) throw new EditError('This text cannot be empty')
     const shown = await payload.findByID({ collection: 'pages', id: page.id, depth: 0, ...as })
     const empty = (v: unknown) => v === undefined || v === null || v === ''
     const layout = (page.layout ?? []).map((r) => {
@@ -284,7 +285,7 @@ export const applyEdit = async (
       for (const f of def ? flatFields(def.fields) : []) {
         if ('name' in f && 'required' in f && f.required && empty(next[f.name]) && visible) next[f.name] = visible[f.name]
       }
-      if (r.id === id) next[fieldName] = value || null
+      if (r.id === id) next[fieldName] = value || blankValue(locale, 'required' in field && Boolean(field.required))
       return next
     })
     // Saved as published: edit mode changes what visitors see, like the admin's Publish button.
@@ -324,7 +325,7 @@ export const siteEditEndpoints: Endpoint[] = [
     handler: async (req) => {
       if (!req.user) return json({ error: 'Log in first' }, 401)
       try {
-        const body = (await req.json?.()) as { source: EditSource; key: string; locale: string; value: string }
+        const body = (await req.json?.()) as { source: EditSource; key: string; locale: string; value: string; reset?: boolean }
         await applyEdit(req.payload, req.user, body)
         return json({ ok: true })
       } catch (err) {

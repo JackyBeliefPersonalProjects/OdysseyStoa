@@ -27,7 +27,8 @@ const words = {
     failed: 'Could not save',
     rich: 'This is formatted text (paragraphs, headings, links). Change it in the admin, in the section named above.',
     open: 'Open it in the admin',
-    builtIn: 'Leave it empty to go back to the built-in text.',
+    cleared: 'Saving it empty removes this text from the page. To bring it back later, fill it in again in the admin.',
+    restore: 'Use the built-in text',
     locked: 'The main menu is part of how the site is built. Ask your site builder to change it.',
     language: 'Language',
   },
@@ -43,7 +44,8 @@ const words = {
     failed: '保存失败',
     rich: '这是带格式的长文字（分段、标题、链接）。请到后台修改，位置就是上面写的那个区块。',
     open: '到后台修改',
-    builtIn: '清空后保存，会恢复成网站自带的文字。',
+    cleared: '清空后保存，这段文字就不再显示。以后想找回，到后台重新填写即可。',
+    restore: '恢复自带文字',
     locked: '顶部菜单属于网站的结构，需要请建站方修改。',
     language: '语言',
   },
@@ -214,7 +216,7 @@ export function EditMode({ language, localeLabel }: { language: 'en' | 'zh'; loc
     setOpen(null)
   }
 
-  const save = async () => {
+  const save = async (reset = false) => {
     if (!open) return
     setBusy(true)
     setError('')
@@ -223,7 +225,7 @@ export function EditMode({ language, localeLabel }: { language: 'en' | 'zh'; loc
         method: 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ source: open.source, key: open.key, locale: meta.locale, value: draft }),
+        body: JSON.stringify({ source: open.source, key: open.key, locale: meta.locale, value: draft, reset }),
       })
       const data = (await res.json().catch(() => ({}))) as { error?: string }
       if (!res.ok) throw new Error(data.error || String(res.status))
@@ -289,7 +291,7 @@ export function EditMode({ language, localeLabel }: { language: 'en' | 'zh'; loc
                   onKeyDown={(e) => e.key === 'Enter' && void save()}
                 />
               )}
-              {open.source === 'wording' && <small>{s.builtIn}</small>}
+              {!draft.trim() && <small>{s.cleared}</small>}
               {error && (
                 <span className="ostoa-error" role="alert">
                   {error}
@@ -299,6 +301,11 @@ export function EditMode({ language, localeLabel }: { language: 'en' | 'zh'; loc
                 <button type="button" className="is-primary" disabled={busy || draft.trim() === open.text} onClick={() => void save()}>
                   {busy ? s.saving : s.save}
                 </button>
+                {open.source === 'wording' && (
+                  <button type="button" disabled={busy} onClick={() => void save(true)}>
+                    {s.restore}
+                  </button>
+                )}
                 <button type="button" disabled={busy} onClick={() => setOpen(null)}>
                   {s.cancel}
                 </button>

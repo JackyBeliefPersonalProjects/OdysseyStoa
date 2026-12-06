@@ -1,3 +1,4 @@
+import { withoutBlanks } from '@/lib/blank'
 import config from '@payload-config'
 import { getPayload } from 'payload'
 import { cache } from 'react'
@@ -9,7 +10,7 @@ export const getPayloadClient = () => getPayload({ config })
 /** Site settings in a locale (localized fields fall back to the default locale). */
 export const getSite = cache(async (locale?: string): Promise<Site> => {
   const payload = await getPayloadClient()
-  return payload.findGlobal({ slug: 'site', depth: 1, locale: locale as never })
+  return withoutBlanks(await payload.findGlobal({ slug: 'site', depth: 1, locale: locale as never }))
 })
 
 /** The site's own rewording of fixed front-end text (admin → Site wording), per language. */
