@@ -1,6 +1,8 @@
 import type { Field } from 'payload'
 import { describe, expect, it } from 'vitest'
 import { decrypt, encrypt, isEncrypted } from '@/portability/archive'
+import { packMismatch } from '@/portability/import'
+import type { ContentBundle } from '@/portability/types'
 import { alignRowIds, localesIn, pickLocale, remapRelations, stripSystemFields } from '@/portability/walk'
 
 const fields: Field[] = [
@@ -99,5 +101,17 @@ describe('archive encryption', () => {
     expect(isEncrypted(enc)).toBe(true)
     expect(decrypt(enc, 'correct horse').toString()).toBe('hello inquiries')
     expect(() => decrypt(enc, 'wrong')).toThrow(/passphrase/)
+  })
+})
+
+describe('packMismatch', () => {
+  const bundle = (pack?: string) => ({ pack }) as ContentBundle
+  it('accepts a file from the same pack, and old files without one', () => {
+    expect(packMismatch(bundle('matchmaking'), 'matchmaking')).toBeNull()
+    expect(packMismatch(bundle(undefined), 'general')).toBeNull()
+  })
+  it('refuses a file from another pack and says which setting to change', () => {
+    const msg = packMismatch(bundle('matchmaking'), 'general')
+    expect(msg).toContain('ODYSSEY_PACK=matchmaking')
   })
 })
