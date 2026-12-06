@@ -54,8 +54,10 @@ export const importBundle = async (payload: Payload, input: ContentBundle, opts:
     if (!(s in payload.collections)) report.warnings.push(`Skipped unknown collection "${s}"`)
   }
 
-  // Refuse to mix into existing content unless asked to replace it.
-  for (const slug of slugs) {
+  // Refuse to mix into existing content unless asked to replace it. Existing content is removed
+  // in the reverse of the order it is created in (spotlights and listings before the media they
+  // point to), so nothing is deleted while something else still refers to it.
+  for (const slug of [...slugs].reverse()) {
     const { totalDocs } = await payload.count({ collection: slug as CollectionSlug, overrideAccess: true })
     if (!totalDocs) continue
     if (!opts.replace) throw new Error(`"${slug}" already has ${totalDocs} document(s). Import into an empty site, or use replace.`)

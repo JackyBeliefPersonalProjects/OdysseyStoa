@@ -34,8 +34,10 @@ import { SummaryRowLabel as SummaryRowLabel_713b7766446e77223453233378f11fcf } f
 import { PageOwnerNotice as PageOwnerNotice_233b8ad602e2864b012439824bc23acf } from '@/components/admin/PageOwnerNotice'
 import { FieldRowLabel as FieldRowLabel_27b674fa9a7b0d506d587d21b2b9ce17 } from '@/components/admin/FieldRowLabel'
 import { WordingField as WordingField_26e34433fbf23b4708f3a9f0e6c1843a } from '@/components/admin/WordingField'
+import { TransferNavLink as TransferNavLink_a54a7222d4e81ba530f09c44e814b9f3 } from '@/components/admin/TransferNavLink'
 import { OwnerHome as OwnerHome_c4c2c32e1d4f06165e5da37ba7e412ac } from '@/components/admin/OwnerHome'
 import { OwnerChrome as OwnerChrome_2fd7cf913d95f5b2b8c0a86e8ce1779c } from '@/components/admin/OwnerChrome'
+import { TransferView as TransferView_d2a6f542c6440dc9e9bbed7ea48acf68 } from '@/components/admin/TransferView'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 
 /** @type import('payload').ImportMap */
@@ -76,7 +78,9 @@ export const importMap = {
   "@/components/admin/PageOwnerNotice#PageOwnerNotice": PageOwnerNotice_233b8ad602e2864b012439824bc23acf,
   "@/components/admin/FieldRowLabel#FieldRowLabel": FieldRowLabel_27b674fa9a7b0d506d587d21b2b9ce17,
   "@/components/admin/WordingField#WordingField": WordingField_26e34433fbf23b4708f3a9f0e6c1843a,
+  "@/components/admin/TransferNavLink#TransferNavLink": TransferNavLink_a54a7222d4e81ba530f09c44e814b9f3,
   "@/components/admin/OwnerHome#OwnerHome": OwnerHome_c4c2c32e1d4f06165e5da37ba7e412ac,
   "@/components/admin/OwnerChrome#OwnerChrome": OwnerChrome_2fd7cf913d95f5b2b8c0a86e8ce1779c,
+  "@/components/admin/TransferView#TransferView": TransferView_d2a6f542c6440dc9e9bbed7ea48acf68,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1
 }

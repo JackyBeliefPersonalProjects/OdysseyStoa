@@ -23,6 +23,8 @@ const words = {
     team: 'Team',
     teamHint: 'Photos and bios of your people',
     view: 'Open my website',
+    transfer: 'Export or import the whole site',
+    transferHint: 'One file to move to another server, or to keep as a copy',
     editSite: 'Change text on the website',
     editSiteHint: 'Open the site, press "Edit text", click what you want to change',
     more: 'Everything else is in the menu (☰) at the top left.',
@@ -44,6 +46,8 @@ const words = {
     team: '团队风采',
     teamHint: '店长和员工的照片与介绍',
     view: '打开我的网站',
+    transfer: '整站导出 / 导入',
+    transferHint: '一个文件搬到另一台服务器，或者留作备份',
     editSite: '在网站上直接改文字',
     editSiteHint: '打开网站，点「修改文字」，再点想改的那句话',
     more: '其他功能都在左上角的菜单（☰）里。',
@@ -91,6 +95,7 @@ export async function OwnerHome({ payload, i18n, user }: Props) {
     { href: '/?edit=1', title: s.editSite, hint: s.editSiteHint, icon: '✐' },
     { href: `${admin}/collections/pages`, title: s.pages, hint: s.pagesHint, icon: '▤' },
     { href: `${admin}/globals/wording`, title: s.wording, hint: s.wordingHint, icon: 'Aa' },
+    ...(isAdmin ? [{ href: `${admin}/transfer`, title: s.transfer, hint: s.transferHint, icon: '⇅' }] : []),
   ]
 
   return (
